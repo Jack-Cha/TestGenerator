@@ -11,11 +11,26 @@ public class ConditionInfo {
     private String expression;
     private List<VariableCondition> variableConditions;
     private int lineNumber;
+    private int chainIndex;          // if-else-if 체인 내 위치 (0=if, 1=첫번째 else if, ...)
+    private boolean isMutuallyExclusive;  // 상호 배타적 여부
+    private String chainId;          // 같은 체인에 속한 조건들의 그룹 ID
 
     public ConditionInfo(String expression, int lineNumber) {
         this.expression = expression;
         this.lineNumber = lineNumber;
         this.variableConditions = new ArrayList<>();
+        this.chainIndex = -1;  // 독립적인 if문
+        this.isMutuallyExclusive = false;
+        this.chainId = null;
+    }
+
+    public ConditionInfo(String expression, int lineNumber, int chainIndex, boolean isMutuallyExclusive, String chainId) {
+        this.expression = expression;
+        this.lineNumber = lineNumber;
+        this.variableConditions = new ArrayList<>();
+        this.chainIndex = chainIndex;
+        this.isMutuallyExclusive = isMutuallyExclusive;
+        this.chainId = chainId;
     }
 
     public void addVariableCondition(VariableCondition condition) {
@@ -32,6 +47,18 @@ public class ConditionInfo {
 
     public int getLineNumber() {
         return lineNumber;
+    }
+
+    public int getChainIndex() {
+        return chainIndex;
+    }
+
+    public boolean isMutuallyExclusive() {
+        return isMutuallyExclusive;
+    }
+
+    public String getChainId() {
+        return chainId;
     }
 
     @Override

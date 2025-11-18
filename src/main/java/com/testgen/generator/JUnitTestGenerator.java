@@ -28,25 +28,131 @@ public class JUnitTestGenerator {
     public List<TestCase> generateTestCases(List<ConditionInfo> conditions) {
         List<TestCase> testCases = new ArrayList<>();
 
-        // 모든 조건에서 사용되는 변수들을 수집
-        Map<String, Set<String>> variableValues = collectVariableValues(conditions);
+        // if-else-if 체인별로 그룹화
+        Map<String, List<ConditionInfo>> chains = groupByChain(conditions);
 
-        // 각 변수의 가능한 값들의 조합 생성
+        // 독립적인 if문들
+        List<ConditionInfo> independentConditions = getIndependentConditions(conditions);
+
+        if (chains.isEmpty()) {
+            // 체인이 없으면 기존 방식대로 처리
+            return generateTestCasesLegacy(conditions);
+        }
+
+        // 각 체인에서 한 브랜치씩 선택하여 테스트 생성
+        List<List<ConditionInfo>> chainCombinations = generateChainCombinations(chains);
+
+        int caseNumber = 1;
+        for (List<ConditionInfo> chainCombo : chainCombinations) {
+            // 선택된 브랜치들 + 독립적인 조건들
+            List<ConditionInfo> allConditions = new ArrayList<>(chainCombo);
+            allConditions.addAll(independentConditions);
+
+            // 이제 조합 생성 (체인 브랜치는 대표값만 사용)
+            Map<String, Set<String>> variableValues = collectVariableValuesForChain(allConditions, chainCombo);
+            List<Map<String, Object>> combinations = generateCombinations(variableValues);
+
+            for (Map<String, Object> combination : combinations) {
+                TestCase testCase = new TestCase(caseNumber++);
+                combination.forEach(testCase::addVariableValue);
+                testCase.setDescription(generateDescription(combination, allConditions));
+                testCases.add(testCase);
+            }
+        }
+
+        return testCases;
+    }
+
+    /**
+     * 기존 방식의 테스트 케이스 생성 (상호 배타적 조건 없을 때)
+     */
+    private List<TestCase> generateTestCasesLegacy(List<ConditionInfo> conditions) {
+        List<TestCase> testCases = new ArrayList<>();
+
+        Map<String, Set<String>> variableValues = collectVariableValues(conditions);
         List<Map<String, Object>> combinations = generateCombinations(variableValues);
 
         int caseNumber = 1;
         for (Map<String, Object> combination : combinations) {
             TestCase testCase = new TestCase(caseNumber++);
             combination.forEach(testCase::addVariableValue);
-
-            // 테스트 케이스 설명 생성
-            String description = generateDescription(combination, conditions);
-            testCase.setDescription(description);
-
+            testCase.setDescription(generateDescription(combination, conditions));
             testCases.add(testCase);
         }
 
         return testCases;
+    }
+
+    /**
+     * if-else-if 체인별로 조건들을 그룹화
+     */
+    private Map<String, List<ConditionInfo>> groupByChain(List<ConditionInfo> conditions) {
+        Map<String, List<ConditionInfo>> chains = new HashMap<>();
+
+        for (ConditionInfo condition : conditions) {
+            if (condition.isMutuallyExclusive() && condition.getChainId() != null) {
+                String chainId = condition.getChainId();
+                chains.putIfAbsent(chainId, new ArrayList<>());
+                chains.get(chainId).add(condition);
+            }
+        }
+
+        return chains;
+    }
+
+    /**
+     * 독립적인 if문들 추출
+     */
+    private List<ConditionInfo> getIndependentConditions(List<ConditionInfo> conditions) {
+        List<ConditionInfo> independent = new ArrayList<>();
+
+        for (ConditionInfo condition : conditions) {
+            if (!condition.isMutuallyExclusive() || condition.getChainId() == null) {
+                independent.add(condition);
+            }
+        }
+
+        return independent;
+    }
+
+    /**
+     * 각 체인에서 한 브랜치씩 선택하는 모든 조합 생성
+     */
+    private List<List<ConditionInfo>> generateChainCombinations(
+            Map<String, List<ConditionInfo>> chains) {
+
+        if (chains.isEmpty()) {
+            return Arrays.asList(new ArrayList<>());
+        }
+
+        List<List<ConditionInfo>> result = new ArrayList<>();
+        List<List<ConditionInfo>> chainLists = new ArrayList<>(chains.values());
+
+        generateChainCombinationsHelper(chainLists, 0, new ArrayList<>(), result);
+
+        return result;
+    }
+
+    /**
+     * 체인 조합 생성 헬퍼 메서드
+     */
+    private void generateChainCombinationsHelper(
+            List<List<ConditionInfo>> chains,
+            int index,
+            List<ConditionInfo> current,
+            List<List<ConditionInfo>> result) {
+
+        if (index == chains.size()) {
+            result.add(new ArrayList<>(current));
+            return;
+        }
+
+        // 현재 체인의 각 브랜치 시도
+        for (ConditionInfo branch : chains.get(index)) {
+            current.add(branch);
+            generateChainCombinationsHelper(chains, index + 1, current, result);
+            current.remove(current.size() - 1);
+        }
     }
 
     /**
@@ -71,6 +177,79 @@ public class JUnitTestGenerator {
         }
 
         return variableValues;
+    }
+
+    /**
+     * 체인 브랜치에 대해 대표값만 수집 (경계값 분석 최소화)
+     */
+    private Map<String, Set<String>> collectVariableValuesForChain(
+            List<ConditionInfo> allConditions,
+            List<ConditionInfo> chainBranches) {
+
+        Map<String, Set<String>> variableValues = new HashMap<>();
+
+        for (ConditionInfo condition : allConditions) {
+            boolean isChainBranch = chainBranches.contains(condition);
+
+            for (VariableCondition vc : condition.getVariableConditions()) {
+                String varName = vc.getVariableName();
+                String value = vc.getValue();
+
+                variableValues.putIfAbsent(varName, new LinkedHashSet<>());
+
+                if (isChainBranch) {
+                    // 체인 브랜치: 대표값 1개만 추가
+                    String representativeValue = getRepresentativeValue(vc);
+                    variableValues.get(varName).add(representativeValue);
+                } else {
+                    // 독립적인 조건: 기존 방식 (경계값 포함)
+                    variableValues.get(varName).add(value);
+                    addBoundaryValues(variableValues.get(varName), vc);
+                }
+            }
+        }
+
+        return variableValues;
+    }
+
+    /**
+     * 조건에 대한 대표값 생성
+     */
+    private String getRepresentativeValue(VariableCondition vc) {
+        String type = vc.getType();
+        String value = vc.getValue();
+        String operator = vc.getOperator();
+
+        if ("int".equals(type) || "long".equals(type)) {
+            try {
+                long num = Long.parseLong(value);
+                // 연산자에 따라 대표값 선택
+                switch (operator) {
+                    case ">":
+                        return String.valueOf(num + 1);  // N+1
+                    case ">=":
+                        return value;  // N
+                    case "<":
+                        return String.valueOf(num - 1);  // N-1
+                    case "<=":
+                        return value;  // N
+                    case "==":
+                        return value;  // N
+                    case "!=":
+                        return String.valueOf(num + 1);  // N+1 (다른 값)
+                    default:
+                        return value;
+                }
+            } catch (NumberFormatException e) {
+                return value;
+            }
+        } else if ("boolean".equals(type)) {
+            // boolean은 이미 대표값 (true 또는 false)
+            return value.equals("true") ? "true" : "false";
+        } else {
+            // String이나 다른 타입은 원래 값
+            return value;
+        }
     }
 
     /**

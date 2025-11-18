@@ -48,20 +48,85 @@ public class JavaSourceAnalyzer {
     private void analyzeMethod(MethodDeclaration method) {
         String methodName = method.getNameAsString();
         List<ConditionInfo> conditions = new ArrayList<>();
+        Set<IfStmt> processedIfStmts = new HashSet<>();
 
         // 메서드 내의 모든 if문 찾기
         method.findAll(IfStmt.class).forEach(ifStmt -> {
-            Expression condition = ifStmt.getCondition();
-            int lineNumber = ifStmt.getBegin().map(pos -> pos.line).orElse(-1);
+            // 이미 처리된 if문은 건너뛰기 (else if 체인의 일부)
+            if (processedIfStmts.contains(ifStmt)) {
+                return;
+            }
 
-            ConditionInfo conditionInfo = new ConditionInfo(condition.toString(), lineNumber);
-            extractConditions(condition, conditionInfo);
-            conditions.add(conditionInfo);
+            // if-else-if 체인 전체를 분석
+            List<ConditionInfo> chain = analyzeIfElseChain(ifStmt, processedIfStmts);
+            conditions.addAll(chain);
         });
 
         if (!conditions.isEmpty()) {
             methodConditions.put(methodName, conditions);
         }
+    }
+
+    /**
+     * if-else-if 체인을 분석하여 상호 배타적인 조건들을 그룹화
+     */
+    private List<ConditionInfo> analyzeIfElseChain(IfStmt ifStmt, Set<IfStmt> processed) {
+        List<ConditionInfo> chain = new ArrayList<>();
+        IfStmt current = ifStmt;
+        int chainIndex = 0;
+        int firstLineNumber = ifStmt.getBegin().map(pos -> pos.line).orElse(-1);
+        String chainId = "chain_" + firstLineNumber;
+
+        // else-if가 하나라도 있으면 체인으로 인식
+        boolean isChain = hasElseIfInChain(ifStmt);
+
+        while (current != null) {
+            processed.add(current);
+
+            Expression condition = current.getCondition();
+            int lineNumber = current.getBegin().map(pos -> pos.line).orElse(-1);
+
+            // else-if 체인이면 상호 배타적으로 마킹
+            ConditionInfo conditionInfo = new ConditionInfo(
+                condition.toString(),
+                lineNumber,
+                chainIndex,
+                isChain,  // else-if가 있으면 상호 배타적
+                chainId
+            );
+            extractConditions(condition, conditionInfo);
+            chain.add(conditionInfo);
+
+            chainIndex++;
+
+            // 다음 else 또는 else if 확인
+            if (current.getElseStmt().isPresent()) {
+                var elseStmt = current.getElseStmt().get();
+                if (elseStmt instanceof IfStmt) {
+                    current = (IfStmt) elseStmt;  // else if로 계속
+                } else {
+                    // else 블록 (조건 없음) - 마지막 브랜치
+                    current = null;
+                }
+            } else {
+                current = null;
+            }
+        }
+
+        return chain;
+    }
+
+    /**
+     * if-else-if 체인에 else-if가 하나라도 있는지 확인
+     */
+    private boolean hasElseIfInChain(IfStmt ifStmt) {
+        // 첫 번째 if문의 else가 있는지 확인
+        if (ifStmt.getElseStmt().isPresent()) {
+            var elseStmt = ifStmt.getElseStmt().get();
+            // else 문이 IfStmt이면 else-if 체인
+            return elseStmt instanceof IfStmt;
+        }
+        return false;  // else가 없으면 단독 if문
     }
 
     /**
