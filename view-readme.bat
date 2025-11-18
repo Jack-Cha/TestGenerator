@@ -1,0 +1,3 @@
+@echo off
+echo Opening README in your default browser...
+start "" "%~dp0README.html"
