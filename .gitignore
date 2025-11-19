@@ -36,3 +36,4 @@ Thumbs.db
 
 # Generated test files (optional - remove if you want to commit generated tests)
 # src/test/java/**/*Test.java
+/nul

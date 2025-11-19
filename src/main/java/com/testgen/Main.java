@@ -5,67 +5,66 @@ import com.testgen.generator.JUnitTestGenerator;
 import com.testgen.model.ConditionInfo;
 import com.testgen.model.TestCase;
 
-import java.io.FileNotFoundException;
+import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 메인 실행 클래스
- * Java 소스 파일을 분석하여 JUnit 테스트 코드를 생성
+ * Java 소스 디렉토리를 분석하여 JUnit 테스트 코드를 생성
  */
 public class Main {
     public static void main(String[] args) {
-        if (args.length < 4) {
-            System.out.println("Usage: java Main <source-file-path> <package-name> <class-name> <output-path>");
-            System.out.println("Example: java Main src/main/java/com/example/Calculator.java com.example Calculator src/test/java/com/example/CalculatorTest.java");
+        if (args.length < 2) {
+            System.out.println("Usage: java Main <source-directory> <test-directory>");
+            System.out.println("Example: java Main src/main/java src/test/java");
+            System.out.println("\n설명:");
+            System.out.println("  <source-directory>: Java 소스 파일이 있는 디렉토리 (하위 디렉토리 포함)");
+            System.out.println("  <test-directory>: JUnit 테스트 파일을 생성할 디렉토리");
             return;
         }
 
-        String sourceFilePath = args[0];
-        String packageName = args[1];
-        String className = args[2];
-        String outputPath = args[3];
+        String sourceDir = args[0];
+        String testDir = args[1];
 
         try {
-            // 1. Java 소스 파일 분석
-            System.out.println("=== Java 소스 분석 시작 ===");
-            JavaSourceAnalyzer analyzer = new JavaSourceAnalyzer();
-            analyzer.analyzeFile(sourceFilePath);
+            File sourceDirFile = new File(sourceDir);
+            
+            if (!sourceDirFile.exists() || !sourceDirFile.isDirectory()) {
+                System.err.println("소스 디렉토리가 존재하지 않습니다: " + sourceDir);
+                return;
+            }
 
-            // 분석 결과 출력
-            analyzer.printAnalysisResult();
+            System.out.println("=== TestGenerator 시작 ===");
+            System.out.println("소스 디렉토리: " + sourceDirFile.getAbsolutePath());
+            System.out.println("테스트 디렉토리: " + new File(testDir).getAbsolutePath());
+            System.out.println();
 
-            // 2. 테스트 코드 생성
-            System.out.println("\n=== JUnit 테스트 코드 생성 시작 ===");
-            JUnitTestGenerator generator = new JUnitTestGenerator(packageName, className);
+            // 모든 Java 파일 찾기
+            List<File> javaFiles = findAllJavaFiles(sourceDirFile);
+            System.out.println("발견된 Java 파일: " + javaFiles.size() + "개\n");
 
-            Map<String, List<ConditionInfo>> methodConditions = analyzer.getMethodConditions();
+            int successCount = 0;
+            int failCount = 0;
 
-            for (Map.Entry<String, List<ConditionInfo>> entry : methodConditions.entrySet()) {
-                String methodName = entry.getKey();
-                List<ConditionInfo> conditions = entry.getValue();
-
-                System.out.println("\n메서드: " + methodName);
-
-                // 테스트 케이스 생성
-                List<TestCase> testCases = generator.generateTestCases(conditions);
-
-                System.out.println("생성된 테스트 케이스:");
-                testCases.forEach(tc -> System.out.println("  - " + tc.getDescription()));
-
-                // 테스트 코드 파일 생성
-                generator.generateTestCode(methodName, testCases, outputPath);
+            for (File javaFile : javaFiles) {
+                try {
+                    System.out.println("처리 중: " + javaFile.getName());
+                    processJavaFile(javaFile, sourceDirFile, testDir);
+                    successCount++;
+                } catch (Exception e) {
+                    System.err.println("  오류 발생: " + e.getMessage());
+                    failCount++;
+                }
             }
 
             System.out.println("\n=== 완료 ===");
+            System.out.println("성공: " + successCount + "개");
+            System.out.println("실패: " + failCount + "개");
 
-        } catch (FileNotFoundException e) {
-            System.err.println("파일을 찾을 수 없습니다: " + sourceFilePath);
-            e.printStackTrace();
-        } catch (IOException e) {
-            System.err.println("테스트 코드 생성 중 오류 발생");
-            e.printStackTrace();
         } catch (Exception e) {
             System.err.println("예기치 않은 오류 발생");
             e.printStackTrace();
@@ -73,27 +72,104 @@ public class Main {
     }
 
     /**
-     * 프로그래매틱하게 사용하는 예제
+     * 디렉토리에서 모든 .java 파일을 재귀적으로 찾기
+     */
+    private static List<File> findAllJavaFiles(File directory) {
+        List<File> javaFiles = new ArrayList<>();
+        File[] files = directory.listFiles();
+
+        if (files != null) {
+            for (File file : files) {
+                if (file.isDirectory()) {
+                    javaFiles.addAll(findAllJavaFiles(file));
+                } else if (file.getName().endsWith(".java")) {
+                    javaFiles.add(file);
+                }
+            }
+        }
+
+        return javaFiles;
+    }
+
+    /**
+     * 개별 Java 파일 처리
+     */
+    private static void processJavaFile(File javaFile, File sourceRoot, String testDir) throws IOException {
+        // 1. Java 소스 파일 분석
+        JavaSourceAnalyzer analyzer = new JavaSourceAnalyzer();
+        analyzer.analyzeFile(javaFile.getAbsolutePath());
+
+        Map<String, List<ConditionInfo>> methodConditions = analyzer.getMethodConditions();
+
+        // 조건이 없는 파일은 건너뛰기
+        if (methodConditions.isEmpty()) {
+            System.out.println("  건너뛰기: 분석할 if문이 없습니다.");
+            return;
+        }
+
+        // 2. 패키지명과 클래스명 추출
+        String packageName = analyzer.getPackageName();
+        String className = analyzer.getClassName();
+
+        if (className.isEmpty()) {
+            System.out.println("  건너뛰기: 클래스를 찾을 수 없습니다.");
+            return;
+        }
+
+        // 3. 테스트 파일 경로 계산 (패키지 구조 반영)
+        String packagePath = packageName.replace('.', File.separatorChar);
+        String testFileName = className + "Test.java";
+        String testFilePath = testDir + File.separator + packagePath + File.separator + testFileName;
+
+        // 테스트 디렉토리 생성
+        File testFile = new File(testFilePath);
+        testFile.getParentFile().mkdirs();
+
+        // 4. 테스트 케이스 생성
+        JUnitTestGenerator generator = new JUnitTestGenerator(packageName, className);
+        Map<String, List<TestCase>> allTestCases = new HashMap<>();
+
+        for (Map.Entry<String, List<ConditionInfo>> entry : methodConditions.entrySet()) {
+            String methodName = entry.getKey();
+            List<ConditionInfo> conditions = entry.getValue();
+            List<TestCase> testCases = generator.generateTestCases(conditions);
+            allTestCases.put(methodName, testCases);
+        }
+
+        // 5. 테스트 코드 파일 생성 (메서드 정보 포함)
+        generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(), testFilePath);
+        System.out.println("  생성 완료: " + testFilePath);
+    }
+
+    /**
+     * 프로그래매틱하게 단일 파일을 처리하는 메서드
+     * (레거시 호환성을 위해 유지)
      */
     public static void generateTestForFile(
             String sourceFilePath,
-            String packageName,
-            String className,
             String outputPath) throws IOException {
 
         JavaSourceAnalyzer analyzer = new JavaSourceAnalyzer();
         analyzer.analyzeFile(sourceFilePath);
 
-        JUnitTestGenerator generator = new JUnitTestGenerator(packageName, className);
+        String packageName = analyzer.getPackageName();
+        String className = analyzer.getClassName();
 
+        if (className.isEmpty()) {
+            throw new RuntimeException("클래스를 찾을 수 없습니다: " + sourceFilePath);
+        }
+
+        JUnitTestGenerator generator = new JUnitTestGenerator(packageName, className);
         Map<String, List<ConditionInfo>> methodConditions = analyzer.getMethodConditions();
+        Map<String, List<TestCase>> allTestCases = new HashMap<>();
 
         for (Map.Entry<String, List<ConditionInfo>> entry : methodConditions.entrySet()) {
             String methodName = entry.getKey();
             List<ConditionInfo> conditions = entry.getValue();
-
             List<TestCase> testCases = generator.generateTestCases(conditions);
-            generator.generateTestCode(methodName, testCases, outputPath);
+            allTestCases.put(methodName, testCases);
         }
+
+        generator.generateTestCode(allTestCases, outputPath);
     }
 }

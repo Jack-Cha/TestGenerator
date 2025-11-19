@@ -65,11 +65,13 @@ public class JUnitTestGenerator {
 
     /**
      * 기존 방식의 테스트 케이스 생성 (상호 배타적 조건 없을 때)
+     * 옵션 2: 대표값만 사용하도록 수정
      */
     private List<TestCase> generateTestCasesLegacy(List<ConditionInfo> conditions) {
         List<TestCase> testCases = new ArrayList<>();
 
-        Map<String, Set<String>> variableValues = collectVariableValues(conditions);
+        // 대표값만 수집 (경계값 제거)
+        Map<String, Set<String>> variableValues = collectVariableValuesSimplified(conditions);
         List<Map<String, Object>> combinations = generateCombinations(variableValues);
 
         int caseNumber = 1;
@@ -81,6 +83,33 @@ public class JUnitTestGenerator {
         }
 
         return testCases;
+    }
+
+    /**
+     * 단순화된 변수 값 수집 (대표값만, 경계값 제거)
+     */
+    private Map<String, Set<String>> collectVariableValuesSimplified(List<ConditionInfo> conditions) {
+        Map<String, Set<String>> variableValues = new HashMap<>();
+
+        for (ConditionInfo condition : conditions) {
+            for (VariableCondition vc : condition.getVariableConditions()) {
+                String varName = vc.getVariableName();
+
+                variableValues.putIfAbsent(varName, new LinkedHashSet<>());
+
+                // 대표값만 추가
+                String representativeValue = getRepresentativeValue(vc);
+                variableValues.get(varName).add(representativeValue);
+
+                // boolean은 true/false 둘 다 필요
+                if ("boolean".equals(vc.getType())) {
+                    variableValues.get(varName).add("true");
+                    variableValues.get(varName).add("false");
+                }
+            }
+        }
+
+        return variableValues;
     }
 
     /**
@@ -202,9 +231,15 @@ public class JUnitTestGenerator {
                     String representativeValue = getRepresentativeValue(vc);
                     variableValues.get(varName).add(representativeValue);
                 } else {
-                    // 독립적인 조건: 기존 방식 (경계값 포함)
-                    variableValues.get(varName).add(value);
-                    addBoundaryValues(variableValues.get(varName), vc);
+                    // 독립적인 조건: 대표값만 추가 (경계값 제거)
+                    String representativeValue = getRepresentativeValue(vc);
+                    variableValues.get(varName).add(representativeValue);
+
+                    // boolean 타입은 true/false 둘 다 필요
+                    if ("boolean".equals(vc.getType())) {
+                        variableValues.get(varName).add("true");
+                        variableValues.get(varName).add("false");
+                    }
                 }
             }
         }
@@ -359,21 +394,27 @@ public class JUnitTestGenerator {
         StringBuilder desc = new StringBuilder();
         combination.forEach((var, val) -> {
             if (desc.length() > 0) desc.append(", ");
-            desc.append(var).append("=").append(val);
+            // 변수명과 값에서 따옴표 이스케이프 처리
+            String escapedVar = var.replace("\"", "\\\"");
+            String escapedVal = String.valueOf(val).replace("\"", "\\\"");
+            desc.append(escapedVar).append("=").append(escapedVal);
         });
         return desc.toString();
     }
 
     /**
-     * JUnit 테스트 코드 생성
+     * JUnit 테스트 코드 생성 (모든 메서드에 대한 테스트를 한 파일에 생성)
      */
-    public void generateTestCode(String methodName, List<TestCase> testCases, String outputPath) throws IOException {
+    public void generateTestCode(Map<String, List<TestCase>> methodTestCases,
+                                 Map<String, com.github.javaparser.ast.body.MethodDeclaration> methodDeclarations,
+                                 String outputPath) throws IOException {
         StringBuilder sb = new StringBuilder();
 
         // 패키지 및 import 문
         sb.append("package ").append(packageName).append(";\n\n");
         sb.append("import org.junit.jupiter.api.Test;\n");
         sb.append("import org.junit.jupiter.api.DisplayName;\n");
+        sb.append("import org.junit.jupiter.api.AfterAll;\n");
         sb.append("import static org.junit.jupiter.api.Assertions.*;\n\n");
 
         // 클래스 선언
@@ -385,10 +426,35 @@ public class JUnitTestGenerator {
         // 테스트 대상 객체
         sb.append("    private ").append(className).append(" target = new ").append(className).append("();\n\n");
 
-        // 각 테스트 케이스 생성
-        for (TestCase testCase : testCases) {
-            generateTestMethod(sb, methodName, testCase);
+        int totalTestCases = 0;
+
+        // 모든 메서드에 대한 테스트 생성
+        for (Map.Entry<String, List<TestCase>> entry : methodTestCases.entrySet()) {
+            String methodName = entry.getKey();
+            List<TestCase> testCases = entry.getValue();
+
+            // 메서드별 주석 추가
+            sb.append("    // ========================================\n");
+            sb.append("    // ").append(methodName).append(" 메서드 테스트\n");
+            sb.append("    // ========================================\n\n");
+
+            // 각 테스트 케이스 생성
+            com.github.javaparser.ast.body.MethodDeclaration methodDecl = methodDeclarations.get(methodName);
+            for (TestCase testCase : testCases) {
+                generateTestMethod(sb, methodName, testCase, methodDecl);
+            }
+
+            totalTestCases += testCases.size();
         }
+
+        // @AfterAll 메서드 추가 - 전체 테스트 케이스 수 출력
+        sb.append("    @AfterAll\n");
+        sb.append("    static void printTestSummary() {\n");
+        sb.append("        System.out.println();\n");
+        sb.append("        System.out.println(\"========================================\");\n");
+        sb.append("        System.out.println(\"Total test cases executed: ").append(totalTestCases).append("\");\n");
+        sb.append("        System.out.println(\"========================================\");\n");
+        sb.append("    }\n");
 
         sb.append("}\n");
 
@@ -398,45 +464,108 @@ public class JUnitTestGenerator {
         }
 
         System.out.println("테스트 코드가 생성되었습니다: " + outputPath);
-        System.out.println("총 " + testCases.size() + "개의 테스트 케이스가 생성되었습니다.");
+        System.out.println("총 " + totalTestCases + "개의 테스트 케이스가 생성되었습니다.");
     }
 
     /**
-     * 개별 테스트 메서드 생성
+     * 개별 테스트 메서드 생성 (실행 가능한 코드)
      */
-    private void generateTestMethod(StringBuilder sb, String methodName, TestCase testCase) {
+    private void generateTestMethod(StringBuilder sb, String methodName, TestCase testCase,
+                                   com.github.javaparser.ast.body.MethodDeclaration methodDecl) {
         String testMethodName = "test" + capitalize(methodName) + "_Case" + testCase.getCaseNumber();
 
         sb.append("    @Test\n");
         sb.append("    @DisplayName(\"").append(testCase.getDescription()).append("\")\n");
         sb.append("    public void ").append(testMethodName).append("() {\n");
 
-        // Given: 변수 설정
+        // Given: 변수 선언 및 초기화
         sb.append("        // Given\n");
-        testCase.getVariableValues().forEach((var, val) -> {
-            String valueStr = formatValue(val);
-            sb.append("        // ").append(var).append(" = ").append(valueStr).append("\n");
-        });
+        Map<String, Object> varValues = testCase.getVariableValues();
+
+        // 메서드 파라미터 정보 가져오기
+        if (methodDecl != null) {
+            methodDecl.getParameters().forEach(param -> {
+                String paramName = param.getNameAsString();
+                String paramType = param.getType().asString();
+                Object value = varValues.getOrDefault(paramName, getDefaultValue(paramType));
+
+                sb.append("        ").append(paramType).append(" ").append(paramName)
+                  .append(" = ").append(formatValue(value)).append(";\n");
+            });
+        }
 
         sb.append("\n");
         sb.append("        // When\n");
-        sb.append("        // TODO: ").append(methodName).append(" 메서드 호출 및 결과 확인\n");
-        sb.append("        // 예: boolean result = target.").append(methodName).append("(");
 
-        // 매개변수 추가
-        Iterator<Map.Entry<String, Object>> iter = testCase.getVariableValues().entrySet().iterator();
-        while (iter.hasNext()) {
-            Map.Entry<String, Object> entry = iter.next();
-            sb.append(formatValue(entry.getValue()));
-            if (iter.hasNext()) sb.append(", ");
+        // 실제 메서드 호출 코드 생성
+        if (methodDecl != null) {
+            String returnType = methodDecl.getType().asString();
+
+            // 입력 데이터 출력 준비
+            List<String> paramNames = new ArrayList<>();
+            methodDecl.getParameters().forEach(param -> paramNames.add(param.getNameAsString()));
+
+            // 메서드 호출
+            sb.append("        ");
+            if (!"void".equals(returnType)) {
+                sb.append(returnType).append(" result = ");
+            }
+
+            sb.append("target.").append(methodName).append("(");
+            sb.append(String.join(", ", paramNames));
+            sb.append(");\n");
+
+            // 한 줄로 출력: [Test] methodName - Case N: param1=value1, param2=value2 → result=value
+            sb.append("        System.out.println(\"[Test] ").append(methodName).append(" - Case ").append(testCase.getCaseNumber()).append(": \"");
+
+            // 파라미터들을 comma로 구분
+            for (int i = 0; i < paramNames.size(); i++) {
+                String paramName = paramNames.get(i);
+                if (i > 0) sb.append(" + \", \"");
+                sb.append(" + \"").append(paramName).append("=\" + ").append(paramName);
+            }
+
+            // 결과 출력
+            if (!"void".equals(returnType)) {
+                sb.append(" + \" → result=\" + result");
+            }
+            sb.append(");\n\n");
+
+            // Then: assertion 생성
+            sb.append("        // Then\n");
+            if (!"void".equals(returnType)) {
+                sb.append("        assertNotNull(result);\n");
+                sb.append("        // TODO: 예상 결과 확인 (필요시 수정)\n");
+            } else {
+                sb.append("        // void 메서드 - 예외가 발생하지 않으면 성공\n");
+            }
         }
-        sb.append(");\n\n");
-
-        sb.append("        // Then\n");
-        sb.append("        // TODO: 예상 결과 확인\n");
-        sb.append("        // 예: assertTrue(result) 또는 assertFalse(result)\n");
 
         sb.append("    }\n\n");
+    }
+
+    /**
+     * 타입에 따른 기본값 반환
+     */
+    private Object getDefaultValue(String type) {
+        switch (type) {
+            case "int":
+            case "long":
+            case "short":
+            case "byte":
+                return 0;
+            case "double":
+            case "float":
+                return 0.0;
+            case "boolean":
+                return false;
+            case "char":
+                return 'a';
+            case "String":
+                return "test";
+            default:
+                return null;
+        }
     }
 
     /**

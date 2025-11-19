@@ -19,10 +19,14 @@ import java.util.*;
 public class JavaSourceAnalyzer {
     private JavaParser javaParser;
     private Map<String, List<ConditionInfo>> methodConditions;
+    private Map<String, MethodDeclaration> methodDeclarations;  // 메서드 정보 저장
+    private String packageName;
+    private String className;
 
     public JavaSourceAnalyzer() {
         this.javaParser = new JavaParser();
         this.methodConditions = new HashMap<>();
+        this.methodDeclarations = new HashMap<>();
     }
 
     /**
@@ -34,6 +38,18 @@ public class JavaSourceAnalyzer {
 
         if (parseResult.isSuccessful() && parseResult.getResult().isPresent()) {
             CompilationUnit cu = parseResult.getResult().get();
+
+            // 패키지명 추출
+            this.packageName = cu.getPackageDeclaration()
+                    .map(pd -> pd.getNameAsString())
+                    .orElse("");
+
+            // 클래스명 추출 (첫 번째 public class)
+            this.className = cu.getTypes().stream()
+                    .filter(type -> type.isPublic())
+                    .findFirst()
+                    .map(type -> type.getNameAsString())
+                    .orElse(cu.getTypes().isEmpty() ? "" : cu.getTypes().get(0).getNameAsString());
 
             // 모든 메서드를 찾아서 분석
             cu.findAll(MethodDeclaration.class).forEach(this::analyzeMethod);
@@ -49,6 +65,9 @@ public class JavaSourceAnalyzer {
         String methodName = method.getNameAsString();
         List<ConditionInfo> conditions = new ArrayList<>();
         Set<IfStmt> processedIfStmts = new HashSet<>();
+
+        // 메서드 정보 저장
+        methodDeclarations.put(methodName, method);
 
         // 메서드 내의 모든 if문 찾기
         method.findAll(IfStmt.class).forEach(ifStmt -> {
@@ -249,6 +268,18 @@ public class JavaSourceAnalyzer {
 
     public Map<String, List<ConditionInfo>> getMethodConditions() {
         return methodConditions;
+    }
+
+    public Map<String, MethodDeclaration> getMethodDeclarations() {
+        return methodDeclarations;
+    }
+
+    public String getPackageName() {
+        return packageName;
+    }
+
+    public String getClassName() {
+        return className;
     }
 
     /**
