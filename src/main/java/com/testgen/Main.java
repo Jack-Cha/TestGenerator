@@ -7,6 +7,8 @@ import com.testgen.model.TestCase;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +20,13 @@ import java.util.Map;
  */
 public class Main {
     public static void main(String[] args) {
+        // 콘솔 인코딩을 UTF-8로 강제 설정
+        try {
+            System.setOut(new PrintStream(System.out, true, "UTF-8"));
+            System.setErr(new PrintStream(System.err, true, "UTF-8"));
+        } catch (UnsupportedEncodingException e) {
+            // UTF-8을 지원하지 않는 환경은 거의 없음
+        }
         if (args.length < 2) {
             System.out.println("Usage: java Main <source-directory> <test-directory>");
             System.out.println("Example: java Main src/main/java src/test/java");
@@ -170,6 +179,6 @@ public class Main {
             allTestCases.put(methodName, testCases);
         }
 
-        generator.generateTestCode(allTestCases, outputPath);
+        generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(), outputPath);
     }
 }
