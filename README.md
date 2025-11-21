@@ -5,6 +5,7 @@ Java 소스 코드의 if문을 분석하여 모든 분기 조합을 테스트하
 ## 기능
 
 - Java 소스 코드 파싱 및 if문 추출
+- **디렉토리 또는 개별 파일 단위 처리** ⭐ NEW
 - **if-else-if 체인 감지 및 상호 배타적 조건 처리**
 - 조건문에 사용된 변수 및 값 식별
 - **대표값 기반 최적화된 테스트 케이스 생성** ⭐ NEW
@@ -41,7 +42,11 @@ mvn compile
 2. **우클릭** → **Run As** → **Run Configurations...**
 3. **Arguments** 탭에서 입력:
    ```
+   # 디렉토리 전체 처리
    src/main/java/com/example src/test/java
+
+   # 또는 특정 파일만 처리
+   src/main/java/com/example/Calculator.java src/test/java
    ```
 4. **Run** 클릭
 
@@ -56,12 +61,19 @@ run-direct.bat
 ### 3. Maven으로 실행
 
 ```bash
+# 디렉토리 전체 처리
 mvn exec:java -Dexec.mainClass="com.testgen.Main" \
   -Dexec.args="src/main/java/com/example src/test/java"
+
+# 특정 파일만 처리
+mvn exec:java -Dexec.mainClass="com.testgen.Main" \
+  -Dexec.args="src/main/java/com/example/Calculator.java src/test/java"
 ```
 
-**주의**: 최신 버전은 **디렉토리 단위**로 실행됩니다.
-- 첫 번째 인자: 소스 디렉토리 (하위 디렉토리 포함)
+**주의**: 최신 버전은 **디렉토리 또는 파일 단위**로 실행됩니다.
+- 첫 번째 인자: 소스 디렉토리 또는 Java 파일
+  - 디렉토리: 하위 디렉토리 포함 모든 Java 파일 처리
+  - 파일: 해당 파일만 처리
 - 두 번째 인자: 테스트 생성 디렉토리
 
 ### 4. Java 코드에서 사용 (레거시)
@@ -197,11 +209,30 @@ public class CalculatorTest {
 
 ### 1. 테스트 생성 시
 
+**디렉토리 전체 처리:**
 ```
 === TestGenerator 시작 ===
-소스 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example
 테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
 
+디렉토리 모드
+소스 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example
+발견된 Java 파일: 1개
+
+처리 중: Calculator.java
+  생성 완료: src\test\java\com\example\CalculatorTest.java
+
+=== 완료 ===
+성공: 1개
+실패: 0개
+```
+
+**특정 파일만 처리:**
+```
+=== TestGenerator 시작 ===
+테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
+
+단일 파일 모드
+소스 파일: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example\Calculator.java
 발견된 Java 파일: 1개
 
 처리 중: Calculator.java
@@ -311,6 +342,10 @@ if (price > 1000)        // 대표값: 1001
 - 메서드 호출(`role.equals("admin")`) 분석 제한적
 
 ## 최근 개선 사항 ⭐
+
+### v2.1 - 파일 단위 처리 지원
+- ✅ 디렉토리 또는 개별 파일 모두 처리 가능
+- ✅ 특정 파일만 테스트 코드 생성 기능 추가
 
 ### v2.0 - 실행 가능한 테스트 코드 생성
 - ✅ TODO 주석 제거, 바로 실행 가능한 코드 생성

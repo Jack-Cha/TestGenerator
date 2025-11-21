@@ -94,45 +94,83 @@
         <h2>기능</h2>
         <ul>
             <li>Java 소스 코드 파싱 및 if문 추출</li>
+            <li><strong>디렉토리 또는 개별 파일 단위 처리</strong> <span class="emoji">⭐</span> NEW</li>
+            <li><strong>if-else-if 체인 감지 및 상호 배타적 조건 처리</strong></li>
             <li>조건문에 사용된 변수 및 값 식별</li>
-            <li>모든 가능한 변수 값 조합 생성 (카르테시안 곱)</li>
-            <li>경계값 분석을 통한 추가 테스트 케이스 생성</li>
-            <li>JUnit 5 테스트 코드 자동 생성</li>
+            <li><strong>대표값 기반 최적화된 테스트 케이스 생성</strong> <span class="emoji">⭐</span> NEW</li>
+            <li><strong>바로 실행 가능한 JUnit 5 테스트 코드 생성</strong> <span class="emoji">⭐</span> NEW</li>
+            <li><strong>테스트 실행 결과 자동 출력 (입력/출력 데이터)</strong> <span class="emoji">⭐</span> NEW</li>
+            <li><strong>Eclipse/IntelliJ 통합 지원</strong> <span class="emoji">⭐</span> NEW</li>
         </ul>
 
         <h2>요구사항</h2>
         <ul>
             <li>Java 11 이상</li>
-            <li>Maven 3.x</li>
+            <li>Maven 3.x (선택사항 - Maven 없이도 실행 가능)</li>
         </ul>
 
         <h2>설치 및 빌드</h2>
+
+        <h3>Maven 사용 시</h3>
         <pre><code># 의존성 설치 및 빌드
 mvn clean install
 
 # 컴파일만 수행
 mvn compile</code></pre>
 
+        <h3>Maven 미설치 시 (Eclipse 등 IDE 사용)</h3>
+        <p>프로젝트를 Eclipse/IntelliJ에서 열면 자동으로 빌드됩니다.</p>
+
         <h2>사용 방법</h2>
 
-        <h3>1. 커맨드라인에서 실행</h3>
-        <pre><code>mvn exec:java -Dexec.mainClass="com.testgen.Main" \
-  -Dexec.args="&lt;source-file&gt; &lt;package&gt; &lt;class-name&gt; &lt;output-file&gt;"</code></pre>
+        <h3>1. Eclipse에서 실행 (권장) <span class="emoji">⭐</span> NEW</h3>
+        <ol>
+            <li><strong>Main.java</strong> 열기 (<code>src/main/java/com/testgen/Main.java</code>)</li>
+            <li><strong>우클릭</strong> → <strong>Run As</strong> → <strong>Run Configurations...</strong></li>
+            <li><strong>Arguments</strong> 탭에서 입력:
+                <pre><code># 디렉토리 전체 처리
+src/main/java/com/example src/test/java
 
-        <p><strong>예제:</strong></p>
-        <pre><code>mvn exec:java -Dexec.mainClass="com.testgen.Main" \
-  -Dexec.args="src/main/java/com/example/Calculator.java com.example Calculator src/test/java/com/example/CalculatorTest.java"</code></pre>
+# 또는 특정 파일만 처리
+src/main/java/com/example/Calculator.java src/test/java</code></pre>
+            </li>
+            <li><strong>Run</strong> 클릭</li>
+        </ol>
 
-        <h3>2. Java 코드에서 사용</h3>
+        <h3>2. Maven 없이 실행 (Windows) <span class="emoji">⭐</span> NEW</h3>
+        <pre><code>run-direct.bat</code></pre>
+        <p>이 스크립트는 Maven 없이 Java 명령어로 직접 실행합니다.</p>
+
+        <h3>3. Maven으로 실행</h3>
+        <pre><code># 디렉토리 전체 처리
+mvn exec:java -Dexec.mainClass="com.testgen.Main" \
+  -Dexec.args="src/main/java/com/example src/test/java"
+
+# 특정 파일만 처리
+mvn exec:java -Dexec.mainClass="com.testgen.Main" \
+  -Dexec.args="src/main/java/com/example/Calculator.java src/test/java"</code></pre>
+
+        <div class="note">
+            <strong>주의:</strong> 최신 버전은 <strong>디렉토리 또는 파일 단위</strong>로 실행됩니다.
+            <ul>
+                <li>첫 번째 인자: 소스 디렉토리 또는 Java 파일
+                    <ul>
+                        <li>디렉토리: 하위 디렉토리 포함 모든 Java 파일 처리</li>
+                        <li>파일: 해당 파일만 처리</li>
+                    </ul>
+                </li>
+                <li>두 번째 인자: 테스트 생성 디렉토리</li>
+            </ul>
+        </div>
+
+        <h3>4. Java 코드에서 사용 (레거시)</h3>
         <pre><code>import com.testgen.Main;
 
 public class TestGenerator {
     public static void main(String[] args) throws IOException {
         Main.generateTestForFile(
-            "src/main/java/com/example/Calculator.java",  // 분석할 소스 파일
-            "com.example",                                 // 패키지명
-            "Calculator",                                  // 클래스명
-            "src/test/java/com/example/CalculatorTest.java" // 출력 파일
+            "src/main/java/com/example/Calculator.java",
+            "src/test/java/com/example/CalculatorTest.java"
         );
     }
 }</code></pre>
@@ -209,31 +247,96 @@ if (!isDeleted) { }</code></pre>
         <ul>
             <li>현재는 메서드 파라미터 기반의 조건만 지원</li>
             <li>객체의 메서드 호출 결과를 조건으로 사용하는 경우 완전한 분석 불가</li>
-            <li>복잡한 중첩 조건의 경우 일부 케이스가 누락될 수 있음</li>
-            <li>생성된 테스트 코드는 템플릿이므로 실제 검증 로직은 수동으로 추가 필요</li>
+            <li>메서드 호출(<code>role.equals("admin")</code>) 분석 제한적</li>
+        </ul>
+
+        <h2>최근 개선 사항 <span class="emoji">⭐</span></h2>
+
+        <h3>v2.1 - 파일 단위 처리 지원</h3>
+        <ul>
+            <li>✅ 디렉토리 또는 개별 파일 모두 처리 가능</li>
+            <li>✅ 특정 파일만 테스트 코드 생성 기능 추가</li>
+        </ul>
+
+        <h3>v2.0 - 실행 가능한 테스트 코드 생성</h3>
+        <ul>
+            <li>✅ TODO 주석 제거, 바로 실행 가능한 코드 생성</li>
+            <li>✅ 입력/출력 데이터 한 줄 출력</li>
+            <li>✅ 전체 테스트 케이스 수 자동 출력</li>
+            <li>✅ Eclipse 실행 방법 추가</li>
+            <li>✅ Maven 없이 실행 가능 (<code>run-direct.bat</code>)</li>
+            <li>✅ 테스트 생성 전략 최적화 (84개 → 20개)</li>
+        </ul>
+
+        <h3>v1.1 - if-else-if 체인 지원</h3>
+        <p>이전 버전에서는 모든 if문을 독립적으로 처리하여 불필요한 테스트 케이스가 생성되었습니다.</p>
+        <p><strong>개선:</strong></p>
+        <ul>
+            <li><code>ConditionInfo</code>: 체인 인덱스, 상호 배타성 플래그 추가</li>
+            <li><code>JavaSourceAnalyzer</code>: if-else-if 체인 자동 감지</li>
+            <li><code>JUnitTestGenerator</code>: 브랜치별 조합 생성 로직</li>
         </ul>
 
         <h2>향후 개선 사항</h2>
         <ul>
-            <li>☐ 타입 추론 개선 (심볼 리졸버 통합)</li>
-            <li>☐ 메서드 호출 기반 조건 분석</li>
+            <li>✅ <del>if-else-if 체인 지원</del> <strong>완료 (v1.1)</strong></li>
+            <li>✅ <del>실행 가능한 테스트 코드 생성</del> <strong>완료 (v2.0)</strong></li>
+            <li>✅ <del>테스트 개수 최적화</del> <strong>완료 (v2.0)</strong></li>
+            <li>☐ 메서드 호출 기반 조건 분석 개선 (<code>role.equals("admin")</code> 등)</li>
             <li>☐ 예상 결과 자동 생성</li>
-            <li>☐ 중복 테스트 케이스 제거</li>
             <li>☐ Switch문 지원</li>
             <li>☐ 삼항 연산자 지원</li>
             <li>☐ Mockito 통합</li>
+            <li>☐ 테스트 커버리지 리포트 생성</li>
         </ul>
 
-        <div class="note">
-            <strong>💡 팁:</strong> 더 자세한 내용은 <code>QUICKSTART.md</code>와 <code>ARCHITECTURE.md</code> 파일을 참고하세요.
-        </div>
+        <h2>실행 결과 예제</h2>
 
-        <h2>빠른 시작</h2>
-        <ol>
-            <li><code>run-example.bat</code> 실행</li>
-            <li>생성된 <code>src/test/java/com/example/CalculatorTest.java</code> 확인</li>
-            <li>자신의 Java 파일에 적용</li>
-        </ol>
+        <h3>1. 테스트 생성 시</h3>
+
+        <p><strong>디렉토리 전체 처리:</strong></p>
+        <pre><code>=== TestGenerator 시작 ===
+테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
+
+디렉토리 모드
+소스 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example
+발견된 Java 파일: 1개
+
+처리 중: Calculator.java
+  생성 완료: src\test\java\com\example\CalculatorTest.java
+
+=== 완료 ===
+성공: 1개
+실패: 0개</code></pre>
+
+        <p><strong>특정 파일만 처리:</strong></p>
+        <pre><code>=== TestGenerator 시작 ===
+테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
+
+단일 파일 모드
+소스 파일: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example\Calculator.java
+발견된 Java 파일: 1개
+
+처리 중: Calculator.java
+  생성 완료: src\test\java\com\example\CalculatorTest.java
+
+=== 완료 ===
+성공: 1개
+실패: 0개</code></pre>
+
+        <h3>2. 테스트 실행 시 <span class="emoji">⭐</span> NEW</h3>
+        <pre><code>[Test] checkPermission - Case 1: age=18, role=admin → result=true
+[Test] checkPermission - Case 2: age=13, role=user → result=true
+[Test] evaluateNumber - Case 1: number=1, isPositive=true → result=Positive and valid
+[Test] evaluateNumber - Case 2: number=0, isPositive=false → result=Zero
+[Test] evaluateNumber - Case 3: number=-1, isPositive=false → result=Negative
+... (중략) ...
+
+========================================
+Total test cases executed: 20
+========================================</code></pre>
+
+        <p><strong>각 테스트의 입력 데이터와 결과를 한눈에 확인할 수 있습니다!</strong></p>
 
         <h2>라이선스</h2>
         <p>MIT License</p>

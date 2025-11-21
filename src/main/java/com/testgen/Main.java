@@ -28,10 +28,13 @@ public class Main {
             // UTF-8을 지원하지 않는 환경은 거의 없음
         }
         if (args.length < 2) {
-            System.out.println("Usage: java Main <source-directory> <test-directory>");
+            System.out.println("Usage: java Main <source-path> <test-directory>");
             System.out.println("Example: java Main src/main/java src/test/java");
+            System.out.println("Example: java Main src/main/java/com/example/Calculator.java src/test/java");
             System.out.println("\n설명:");
-            System.out.println("  <source-directory>: Java 소스 파일이 있는 디렉토리 (하위 디렉토리 포함)");
+            System.out.println("  <source-path>: Java 소스 파일 또는 디렉토리");
+            System.out.println("                 - 파일: 해당 파일만 처리");
+            System.out.println("                 - 디렉토리: 하위 디렉토리 포함 모든 Java 파일 처리");
             System.out.println("  <test-directory>: JUnit 테스트 파일을 생성할 디렉토리");
             return;
         }
@@ -40,20 +43,42 @@ public class Main {
         String testDir = args[1];
 
         try {
-            File sourceDirFile = new File(sourceDir);
-            
-            if (!sourceDirFile.exists() || !sourceDirFile.isDirectory()) {
-                System.err.println("소스 디렉토리가 존재하지 않습니다: " + sourceDir);
+            File sourceFile = new File(sourceDir);
+
+            if (!sourceFile.exists()) {
+                System.err.println("소스 파일/디렉토리가 존재하지 않습니다: " + sourceDir);
                 return;
             }
 
             System.out.println("=== TestGenerator 시작 ===");
-            System.out.println("소스 디렉토리: " + sourceDirFile.getAbsolutePath());
             System.out.println("테스트 디렉토리: " + new File(testDir).getAbsolutePath());
             System.out.println();
 
-            // 모든 Java 파일 찾기
-            List<File> javaFiles = findAllJavaFiles(sourceDirFile);
+            List<File> javaFiles = new ArrayList<>();
+            File sourceRoot;
+
+            // 파일인지 디렉토리인지 확인
+            if (sourceFile.isFile()) {
+                // 단일 파일 처리
+                if (!sourceFile.getName().endsWith(".java")) {
+                    System.err.println("Java 파일이 아닙니다: " + sourceDir);
+                    return;
+                }
+                System.out.println("단일 파일 모드");
+                System.out.println("소스 파일: " + sourceFile.getAbsolutePath());
+                javaFiles.add(sourceFile);
+                sourceRoot = sourceFile.getParentFile();
+            } else if (sourceFile.isDirectory()) {
+                // 디렉토리 전체 처리
+                System.out.println("디렉토리 모드");
+                System.out.println("소스 디렉토리: " + sourceFile.getAbsolutePath());
+                javaFiles = findAllJavaFiles(sourceFile);
+                sourceRoot = sourceFile;
+            } else {
+                System.err.println("올바른 파일 또는 디렉토리가 아닙니다: " + sourceDir);
+                return;
+            }
+
             System.out.println("발견된 Java 파일: " + javaFiles.size() + "개\n");
 
             int successCount = 0;
@@ -62,7 +87,7 @@ public class Main {
             for (File javaFile : javaFiles) {
                 try {
                     System.out.println("처리 중: " + javaFile.getName());
-                    processJavaFile(javaFile, sourceDirFile, testDir);
+                    processJavaFile(javaFile, sourceRoot, testDir);
                     successCount++;
                 } catch (Exception e) {
                     System.err.println("  오류 발생: " + e.getMessage());
