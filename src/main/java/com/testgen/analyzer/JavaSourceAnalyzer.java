@@ -22,11 +22,13 @@ public class JavaSourceAnalyzer {
     private Map<String, MethodDeclaration> methodDeclarations;  // 메서드 정보 저장
     private String packageName;
     private String className;
+    private com.github.javaparser.ast.body.ConstructorDeclaration primaryConstructor;  // 생성자 정보
 
     public JavaSourceAnalyzer() {
         this.javaParser = new JavaParser();
         this.methodConditions = new HashMap<>();
         this.methodDeclarations = new HashMap<>();
+        this.primaryConstructor = null;
     }
 
     /**
@@ -50,6 +52,15 @@ public class JavaSourceAnalyzer {
                     .findFirst()
                     .map(type -> type.getNameAsString())
                     .orElse(cu.getTypes().isEmpty() ? "" : cu.getTypes().get(0).getNameAsString());
+
+            // 생성자 찾기 (파라미터가 가장 많은 생성자 선택)
+            List<com.github.javaparser.ast.body.ConstructorDeclaration> constructors =
+                cu.findAll(com.github.javaparser.ast.body.ConstructorDeclaration.class);
+            if (!constructors.isEmpty()) {
+                this.primaryConstructor = constructors.stream()
+                    .max((c1, c2) -> Integer.compare(c1.getParameters().size(), c2.getParameters().size()))
+                    .orElse(constructors.get(0));
+            }
 
             // 모든 메서드를 찾아서 분석
             cu.findAll(MethodDeclaration.class).forEach(this::analyzeMethod);
@@ -183,8 +194,10 @@ public class JavaSourceAnalyzer {
                 }
                 // 두 변수를 비교하는 경우
                 else if (isVariable(binaryExpr.getLeft()) && isVariable(binaryExpr.getRight())) {
+                    // 왼쪽 표현식에서 타입 추론 시도
+                    String type = inferTypeFromExpression(binaryExpr.getLeft());
                     conditionInfo.addVariableCondition(
-                        new VariableCondition(left, op, right, "reference")
+                        new VariableCondition(left, op, right, type)
                     );
                 }
             }
@@ -219,9 +232,12 @@ public class JavaSourceAnalyzer {
 
     /**
      * 표현식이 변수인지 확인
+     * getter/setter 메서드 호출도 변수로 처리
      */
     private boolean isVariable(Expression expr) {
-        return expr instanceof NameExpr || expr instanceof FieldAccessExpr;
+        return expr instanceof NameExpr ||
+               expr instanceof FieldAccessExpr ||
+               expr instanceof MethodCallExpr;  // getter/setter 지원
     }
 
     /**
@@ -254,6 +270,78 @@ public class JavaSourceAnalyzer {
     }
 
     /**
+     * Expression에서 타입을 추론 (변수, 메서드 호출 등)
+     */
+    private String inferTypeFromExpression(Expression expr) {
+        // 리터럴인 경우
+        if (expr instanceof LiteralExpr) {
+            return inferType(expr);
+        }
+
+        // 메서드 호출인 경우 - 메서드 이름에서 타입 추론
+        if (expr instanceof MethodCallExpr) {
+            MethodCallExpr methodCall = (MethodCallExpr) expr;
+            String methodName = methodCall.getNameAsString();
+
+            // boolean 타입 메서드 (is*, has*, can*, should*)
+            if (methodName.startsWith("is") ||
+                methodName.startsWith("has") ||
+                methodName.startsWith("can") ||
+                methodName.startsWith("should")) {
+                return "boolean";
+            }
+
+            // equals, contains 등의 메서드
+            if (methodName.equals("equals") ||
+                methodName.equals("contains") ||
+                methodName.equals("isEmpty") ||
+                methodName.equals("startsWith") ||
+                methodName.equals("endsWith")) {
+                return "boolean";
+            }
+
+            // length, size, count 등
+            if (methodName.equals("length") ||
+                methodName.equals("size") ||
+                methodName.startsWith("count") ||
+                methodName.startsWith("getCount")) {
+                return "int";
+            }
+
+            // get으로 시작하는 메서드 - 일반적인 getter
+            if (methodName.startsWith("get")) {
+                // getName, getTitle 등 → String으로 추정
+                if (methodName.contains("Name") ||
+                    methodName.contains("Title") ||
+                    methodName.contains("Message") ||
+                    methodName.contains("Description")) {
+                    return "String";
+                }
+                // getAge, getCount 등 → int로 추정
+                if (methodName.contains("Age") ||
+                    methodName.contains("Count") ||
+                    methodName.contains("Size") ||
+                    methodName.contains("Index")) {
+                    return "int";
+                }
+                // getPrice, getAmount 등 → double로 추정
+                if (methodName.contains("Price") ||
+                    methodName.contains("Amount") ||
+                    methodName.contains("Rate") ||
+                    methodName.contains("Percent")) {
+                    return "double";
+                }
+            }
+
+            // 기본값
+            return "Object";
+        }
+
+        // 일반 변수는 타입을 알 수 없음
+        return "Object";
+    }
+
+    /**
      * 연산자를 역으로 변환 (좌우가 바뀐 경우)
      */
     private String reverseOperator(String operator) {
@@ -280,6 +368,10 @@ public class JavaSourceAnalyzer {
 
     public String getClassName() {
         return className;
+    }
+
+    public com.github.javaparser.ast.body.ConstructorDeclaration getPrimaryConstructor() {
+        return primaryConstructor;
     }
 
     /**

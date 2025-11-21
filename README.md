@@ -6,9 +6,11 @@ Java 소스 코드의 if문을 분석하여 모든 분기 조합을 테스트하
 
 - Java 소스 코드 파싱 및 if문 추출
 - **디렉토리 또는 개별 파일 단위 처리** ⭐ NEW
+- **getter/setter 메서드를 사용한 조건문 지원** ⭐ NEW
 - **if-else-if 체인 감지 및 상호 배타적 조건 처리**
 - 조건문에 사용된 변수 및 값 식별
 - **대표값 기반 최적화된 테스트 케이스 생성** ⭐ NEW
+- **생성자 자동 인식 및 객체 생성** ⭐ NEW
 - **바로 실행 가능한 JUnit 5 테스트 코드 생성** ⭐ NEW
 - **테스트 실행 결과 자동 출력 (입력/출력 데이터)** ⭐ NEW
 - **Eclipse/IntelliJ 통합 지원** ⭐ NEW
@@ -100,26 +102,37 @@ if (count == 0) { }
 if (price >= 100) { }
 ```
 
-### 2. 논리 연산자
+### 2. Getter/Setter 메서드 ⭐ NEW
+```java
+if (getAge() > 18) { }
+if (person.getName().equals("Admin")) { }
+if (product.getPrice() >= 100.0) { }
+if (isActive()) { }
+```
+
+### 3. 논리 연산자
 ```java
 if (age > 18 && isValid) { }
+if (getAge() > 18 && isActive()) { }
 if (count < 10 || status.equals("premium")) { }
 ```
 
-### 3. Boolean 변수
+### 4. Boolean 변수
 ```java
 if (isActive) { }
 if (!isDeleted) { }
+if (hasPermission()) { }
 ```
 
-### 4. 복합 조건
+### 5. 복합 조건
 ```java
 if ((age > 18 && country.equals("USA")) || isPremium) { }
+if (getAge() >= 65 && getSalary() > 50000.0) { }
 ```
 
 ## 예제
 
-### 입력 Java 코드 (Calculator.java)
+### 예제 1: 기본 변수 사용 (Calculator.java)
 
 ```java
 package com.example;
@@ -204,6 +217,88 @@ public class CalculatorTest {
 - ✅ 바로 실행 가능한 코드 생성
 - ✅ 입력/출력 데이터 한 줄 출력
 - ✅ 전체 테스트 케이스 수 자동 출력
+
+### 예제 2: Getter/Setter 사용 (Person.java) ⭐ NEW
+
+```java
+package com.example;
+
+public class Person {
+    private int age;
+    private String name;
+    private double salary;
+    private boolean active;
+
+    public Person(int age, String name, double salary, boolean active) {
+        this.age = age;
+        this.name = name;
+        this.salary = salary;
+        this.active = active;
+    }
+
+    public int getAge() { return age; }
+    public String getName() { return name; }
+    public double getSalary() { return salary; }
+    public boolean isActive() { return active; }
+
+    public String checkStatus() {
+        if (getAge() > 18) {
+            return "Adult";
+        }
+        if (getAge() < 13) {
+            return "Child";
+        }
+        if (isActive()) {
+            return "Active User";
+        }
+        if (getAge() >= 65 && getSalary() > 50000.0) {
+            return "Senior with good salary";
+        }
+        return "Unknown";
+    }
+}
+```
+
+### 생성된 테스트 코드
+
+```java
+public class PersonTest {
+    private Person target;
+
+    @Test
+    @DisplayName("getAge()=19")
+    public void testCheckStatus_Case1() {
+        // Given
+        target = new Person(19, "test", 0.0, false);  // ✅ 생성자로 객체 생성
+
+        // When
+        String result = target.checkStatus();
+        System.out.println("[Test] checkStatus - Case 1: → result=" + result);
+
+        // Then
+        assertNotNull(result);
+    }
+
+    @Test
+    @DisplayName("getAge()=12")
+    public void testCheckStatus_Case2() {
+        // Given
+        target = new Person(12, "test", 0.0, false);  // ✅ 다른 age 값
+
+        // When
+        String result = target.checkStatus();
+        System.out.println("[Test] checkStatus - Case 2: → result=" + result);
+
+        // Then
+        assertNotNull(result);
+    }
+}
+```
+
+**특징:**
+- ✅ **Getter 메서드 자동 인식** (`getAge()`, `isActive()`, `getSalary()`)
+- ✅ **생성자 자동 감지 및 객체 생성**
+- ✅ **각 테스트마다 다른 값으로 객체 생성**
 
 ## 실행 결과 예제
 
@@ -337,11 +432,18 @@ if (price > 1000)        // 대표값: 1001
 
 ## 제한사항
 
-- 현재는 메서드 파라미터 기반의 조건만 지원
-- 객체의 메서드 호출 결과를 조건으로 사용하는 경우 완전한 분석 불가
-- 메서드 호출(`role.equals("admin")`) 분석 제한적
+- 메서드 체이닝 분석 제한적 (`getName().substring(0,1)` 등)
+- 복잡한 메서드 호출 결과 분석 제한적 (`role.equals("admin")` 일부 지원)
+- 객체 필드 직접 접근 시 타입 추론 제한적
 
 ## 최근 개선 사항 ⭐
+
+### v2.2 - Getter/Setter 지원 및 생성자 자동 처리
+- ✅ **Getter/Setter 메서드를 조건문에 사용 가능** (`getAge() > 18`)
+- ✅ **생성자 자동 인식 및 파라미터로 객체 생성**
+- ✅ **메서드 이름에서 타입 추론** (`getAge()` → int, `getName()` → String)
+- ✅ **객체 타입 파라미터 자동 생성** (`Person other` → `new Person(...)`)
+- ✅ **메서드 체이닝 필터링** (`getName().length()` 무시, `getName()` 사용)
 
 ### v2.1 - 파일 단위 처리 지원
 - ✅ 디렉토리 또는 개별 파일 모두 처리 가능
@@ -368,7 +470,10 @@ if (price > 1000)        // 대표값: 1001
 - [x] ~~if-else-if 체인 지원~~ ✅ **완료 (v1.1)**
 - [x] ~~실행 가능한 테스트 코드 생성~~ ✅ **완료 (v2.0)**
 - [x] ~~테스트 개수 최적화~~ ✅ **완료 (v2.0)**
-- [ ] 메서드 호출 기반 조건 분석 개선 (`role.equals("admin")` 등)
+- [x] ~~Getter/Setter 메서드 지원~~ ✅ **완료 (v2.2)**
+- [x] ~~생성자 자동 인식~~ ✅ **완료 (v2.2)**
+- [ ] 메서드 체이닝 완전 지원 (`getName().substring(0,1)` 등)
+- [ ] 복잡한 메서드 호출 분석 개선 (`role.equals("admin")` 등)
 - [ ] 예상 결과 자동 생성
 - [ ] Switch문 지원
 - [ ] 삼항 연산자 지원

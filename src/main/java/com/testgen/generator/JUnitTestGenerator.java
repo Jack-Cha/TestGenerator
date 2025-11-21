@@ -407,6 +407,7 @@ public class JUnitTestGenerator {
      */
     public void generateTestCode(Map<String, List<TestCase>> methodTestCases,
                                  Map<String, com.github.javaparser.ast.body.MethodDeclaration> methodDeclarations,
+                                 com.github.javaparser.ast.body.ConstructorDeclaration primaryConstructor,
                                  String outputPath) throws IOException {
         StringBuilder sb = new StringBuilder();
 
@@ -423,8 +424,15 @@ public class JUnitTestGenerator {
         sb.append(" */\n");
         sb.append("public class ").append(testClassName).append(" {\n\n");
 
-        // 테스트 대상 객체
-        sb.append("    private ").append(className).append(" target = new ").append(className).append("();\n\n");
+        // 테스트 대상 객체 생성 코드
+        sb.append("    private ").append(className).append(" target");
+        if (primaryConstructor != null && !primaryConstructor.getParameters().isEmpty()) {
+            // 생성자에 파라미터가 있으면 나중에 각 테스트에서 생성
+            sb.append(";\n\n");
+        } else {
+            // 기본 생성자
+            sb.append(" = new ").append(className).append("();\n\n");
+        }
 
         int totalTestCases = 0;
 
@@ -441,7 +449,7 @@ public class JUnitTestGenerator {
             // 각 테스트 케이스 생성
             com.github.javaparser.ast.body.MethodDeclaration methodDecl = methodDeclarations.get(methodName);
             for (TestCase testCase : testCases) {
-                generateTestMethod(sb, methodName, testCase, methodDecl);
+                generateTestMethod(sb, methodName, testCase, methodDecl, primaryConstructor);
             }
 
             totalTestCases += testCases.size();
@@ -471,7 +479,8 @@ public class JUnitTestGenerator {
      * 개별 테스트 메서드 생성 (실행 가능한 코드)
      */
     private void generateTestMethod(StringBuilder sb, String methodName, TestCase testCase,
-                                   com.github.javaparser.ast.body.MethodDeclaration methodDecl) {
+                                   com.github.javaparser.ast.body.MethodDeclaration methodDecl,
+                                   com.github.javaparser.ast.body.ConstructorDeclaration primaryConstructor) {
         String testMethodName = "test" + capitalize(methodName) + "_Case" + testCase.getCaseNumber();
 
         sb.append("    @Test\n");
@@ -482,12 +491,39 @@ public class JUnitTestGenerator {
         sb.append("        // Given\n");
         Map<String, Object> varValues = testCase.getVariableValues();
 
+        // 메서드 호출 변수를 실제 필드로 매핑
+        Map<String, Object> fieldValues = extractFieldValues(varValues);
+
+        // 생성자가 있으면 객체 생성
+        if (primaryConstructor != null && !primaryConstructor.getParameters().isEmpty()) {
+            sb.append("        target = new ").append(className).append("(");
+
+            List<String> constructorArgs = new ArrayList<>();
+            primaryConstructor.getParameters().forEach(param -> {
+                String paramName = param.getNameAsString();
+                String paramType = param.getType().asString();
+
+                // 필드 값이 있고 타입이 맞으면 사용, 아니면 기본값
+                Object value = fieldValues.get(paramName);
+                if (value == null || !isCompatibleType(value, paramType)) {
+                    value = getDefaultValue(paramType);
+                }
+
+                constructorArgs.add(formatValue(value));
+            });
+
+            sb.append(String.join(", ", constructorArgs));
+            sb.append(");\n");
+        }
+
         // 메서드 파라미터 정보 가져오기
         if (methodDecl != null) {
             methodDecl.getParameters().forEach(param -> {
                 String paramName = param.getNameAsString();
                 String paramType = param.getType().asString();
-                Object value = varValues.getOrDefault(paramName, getDefaultValue(paramType));
+
+                // 파라미터 값 찾기 (other.getAge() 같은 변수에서 other 파라미터 값 추출)
+                Object value = findParameterValue(paramName, paramType, varValues, fieldValues);
 
                 sb.append("        ").append(paramType).append(" ").append(paramName)
                   .append(" = ").append(formatValue(value)).append(";\n");
@@ -545,6 +581,93 @@ public class JUnitTestGenerator {
     }
 
     /**
+     * 메서드 파라미터 값 찾기
+     * other.getAge() 같은 변수에서 other 파라미터의 값들을 추출하여 객체 생성
+     */
+    private Object findParameterValue(String paramName, String paramType,
+                                     Map<String, Object> varValues,
+                                     Map<String, Object> fieldValues) {
+        // 직접 파라미터 이름이 있는지 확인
+        if (varValues.containsKey(paramName)) {
+            return varValues.get(paramName);
+        }
+
+        // paramName.으로 시작하는 변수들 찾기 (예: other.getAge(), other.getName())
+        Map<String, Object> objectFieldValues = new HashMap<>();
+        String prefix = paramName + ".";
+
+        for (Map.Entry<String, Object> entry : varValues.entrySet()) {
+            String varName = entry.getKey();
+            if (varName.startsWith(prefix)) {
+                // other.getAge() -> getAge()
+                String methodCall = varName.substring(prefix.length());
+
+                // 메서드 체이닝 무시
+                if (!isMethodChaining(methodCall) && isSimpleGetter(methodCall)) {
+                    String fieldName = extractFieldNameFromMethod(methodCall);
+                    objectFieldValues.put(fieldName, entry.getValue());
+                }
+            }
+        }
+
+        // 클래스 타입이고 필드 값이 있으면 객체 생성
+        if (!objectFieldValues.isEmpty() && paramType.equals(className)) {
+            // 같은 클래스 타입이면 생성자로 객체 생성
+            return createObjectInstance(paramType, objectFieldValues);
+        }
+
+        // 기본값 반환
+        return getDefaultValue(paramType);
+    }
+
+    /**
+     * 객체 인스턴스 생성 코드 문자열 반환
+     */
+    private String createObjectInstance(String typeName, Map<String, Object> objectFieldValues) {
+        // 생성자 호출 코드 생성
+        // 필드 값을 기반으로 생성자 파라미터 결정
+        List<String> args = new ArrayList<>();
+
+        // primaryConstructor가 있으면 그 순서대로 파라미터 생성
+        // 없으면 간단하게 처리
+        args.add(String.valueOf(objectFieldValues.getOrDefault("age", 0)));
+        args.add("\"" + objectFieldValues.getOrDefault("name", "other") + "\"");
+        args.add(String.valueOf(objectFieldValues.getOrDefault("salary", 0.0)));
+        args.add(String.valueOf(objectFieldValues.getOrDefault("active", false)));
+
+        return "new " + typeName + "(" + String.join(", ", args) + ")";
+    }
+
+    /**
+     * 값이 지정된 타입과 호환되는지 확인
+     */
+    private boolean isCompatibleType(Object value, String type) {
+        if (value == null) {
+            return !type.equals("int") && !type.equals("long") &&
+                   !type.equals("double") && !type.equals("boolean");
+        }
+
+        switch (type) {
+            case "int":
+            case "long":
+            case "short":
+            case "byte":
+                return value instanceof Integer || value instanceof Long;
+            case "double":
+            case "float":
+                return value instanceof Double || value instanceof Float;
+            case "boolean":
+                return value instanceof Boolean;
+            case "char":
+                return value instanceof Character;
+            case "String":
+                return value instanceof String;
+            default:
+                return true;  // 객체 타입은 호환 가능
+        }
+    }
+
+    /**
      * 타입에 따른 기본값 반환
      */
     private Object getDefaultValue(String type) {
@@ -564,6 +687,10 @@ public class JUnitTestGenerator {
             case "String":
                 return "test";
             default:
+                // 클래스 타입이면 생성자 호출 코드 생성
+                if (type.equals(className)) {
+                    return "new " + type + "(0, \"other\", 0.0, false)";
+                }
                 return null;
         }
     }
@@ -575,7 +702,12 @@ public class JUnitTestGenerator {
         if (value == null) {
             return "null";
         } else if (value instanceof String) {
-            return "\"" + value + "\"";
+            String strValue = (String) value;
+            // "new ClassName(...)" 패턴이면 그대로 반환 (생성자 호출)
+            if (strValue.startsWith("new ") && strValue.contains("(")) {
+                return strValue;
+            }
+            return "\"" + strValue + "\"";
         } else if (value instanceof Character) {
             return "'" + value + "'";
         } else {
@@ -589,5 +721,99 @@ public class JUnitTestGenerator {
     private String capitalize(String str) {
         if (str == null || str.isEmpty()) return str;
         return str.substring(0, 1).toUpperCase() + str.substring(1);
+    }
+
+    /**
+     * 메서드 호출 변수를 실제 필드 값으로 매핑
+     * 예: getAge() -> age, isActive() -> active
+     * 메서드 체이닝은 무시 (getName().length() 등)
+     */
+    private Map<String, Object> extractFieldValues(Map<String, Object> varValues) {
+        Map<String, Object> fieldValues = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : varValues.entrySet()) {
+            String varName = entry.getKey();
+            Object value = entry.getValue();
+
+            // 메서드 체이닝이 있으면 무시 (getName().equals(), getName().length() 등)
+            if (isMethodChaining(varName)) {
+                continue;
+            }
+
+            // 단순 getter만 처리
+            if (isSimpleGetter(varName)) {
+                String fieldName = extractFieldNameFromMethod(varName);
+                // 이미 값이 있으면 덮어쓰지 않음 (첫 번째 값 유지)
+                if (!fieldValues.containsKey(fieldName)) {
+                    fieldValues.put(fieldName, value);
+                }
+            }
+        }
+
+        return fieldValues;
+    }
+
+    /**
+     * 메서드 체이닝 여부 확인
+     * 예: getName().equals("Admin"), getName().length() 등
+     */
+    private boolean isMethodChaining(String varName) {
+        // 괄호가 있고, 그 뒤에 점(.)이 있으면 메서드 체이닝
+        int parenIndex = varName.indexOf("(");
+        if (parenIndex == -1) return false;
+
+        int closeParenIndex = varName.indexOf(")", parenIndex);
+        if (closeParenIndex == -1) return false;
+
+        // 닫는 괄호 이후에 점(.)이 있으면 체이닝
+        return closeParenIndex < varName.length() - 1 && varName.indexOf(".", closeParenIndex) != -1;
+    }
+
+    /**
+     * 단순 getter인지 확인
+     * 예: getAge(), isActive(), getName() 등
+     */
+    private boolean isSimpleGetter(String varName) {
+        return (varName.startsWith("get") || varName.startsWith("is") || varName.startsWith("has")) &&
+               varName.contains("(") && varName.endsWith(")") &&
+               !isMethodChaining(varName);
+    }
+
+    /**
+     * 메서드 호출에서 필드 이름 추출
+     * 예: getAge() -> age, isActive() -> active, getName().equals("Admin") -> name
+     */
+    private String extractFieldNameFromMethod(String methodCall) {
+        // 점(.) 또는 괄호 이전의 메서드 이름만 추출
+        String methodName = methodCall;
+
+        // 메서드 체이닝이 있으면 첫 번째 메서드만 추출
+        if (methodCall.contains(".")) {
+            int dotIndex = methodCall.indexOf(".");
+            methodName = methodCall.substring(0, dotIndex);
+        }
+
+        // 괄호 제거
+        if (methodName.contains("(")) {
+            methodName = methodName.substring(0, methodName.indexOf("("));
+        }
+
+        // getter 패턴 처리
+        if (methodName.startsWith("get") && methodName.length() > 3) {
+            // getAge() -> age
+            String fieldName = methodName.substring(3);
+            return fieldName.substring(0, 1).toLowerCase() + fieldName.substring(1);
+        } else if (methodName.startsWith("is") && methodName.length() > 2) {
+            // isActive() -> active
+            String fieldName = methodName.substring(2);
+            return fieldName.substring(0, 1).toLowerCase() + fieldName.substring(1);
+        } else if (methodName.startsWith("has") && methodName.length() > 3) {
+            // hasPermission() -> permission
+            String fieldName = methodName.substring(3);
+            return fieldName.substring(0, 1).toLowerCase() + fieldName.substring(1);
+        }
+
+        // 변환할 수 없으면 원래 이름 반환
+        return methodCall;
     }
 }

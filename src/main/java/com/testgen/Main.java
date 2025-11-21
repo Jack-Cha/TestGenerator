@@ -170,8 +170,9 @@ public class Main {
             allTestCases.put(methodName, testCases);
         }
 
-        // 5. 테스트 코드 파일 생성 (메서드 정보 포함)
-        generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(), testFilePath);
+        // 5. 테스트 코드 파일 생성 (메서드 정보 및 생성자 포함)
+        generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(),
+                                   analyzer.getPrimaryConstructor(), testFilePath);
         System.out.println("  생성 완료: " + testFilePath);
     }
 
@@ -204,6 +205,7 @@ public class Main {
             allTestCases.put(methodName, testCases);
         }
 
-        generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(), outputPath);
+        generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(),
+                                   analyzer.getPrimaryConstructor(), outputPath);
     }
 }
