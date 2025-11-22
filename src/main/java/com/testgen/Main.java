@@ -7,17 +7,20 @@ import com.testgen.model.TestCase;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 
 /**
  * 메인 실행 클래스
  * Java 소스 디렉토리를 분석하여 JUnit 테스트 코드를 생성
  */
+@Version("2.2")
 public class Main {
     public static void main(String[] args) {
         // 콘솔 인코딩을 UTF-8로 강제 설정
@@ -27,9 +30,18 @@ public class Main {
         } catch (UnsupportedEncodingException e) {
             // UTF-8을 지원하지 않는 환경은 거의 없음
         }
+
+        // --version 또는 -v 옵션 처리
+        if (args.length > 0 && (args[0].equals("--version") || args[0].equals("-v"))) {
+            printVersion();
+            return;
+        }
+
         if (args.length < 2) {
-            System.out.println("Usage: java Main <source-path> <test-directory>");
-            System.out.println("Example: java Main src/main/java src/test/java");
+            System.out.println("TestGenerator v" + getVersion());
+            System.out.println("\nUsage: java Main <source-path> <test-directory>");
+            System.out.println("       java Main --version | -v");
+            System.out.println("\nExample: java Main src/main/java src/test/java");
             System.out.println("Example: java Main src/main/java/com/example/Calculator.java src/test/java");
             System.out.println("\n설명:");
             System.out.println("  <source-path>: Java 소스 파일 또는 디렉토리");
@@ -50,7 +62,7 @@ public class Main {
                 return;
             }
 
-            System.out.println("=== TestGenerator 시작 ===");
+            System.out.println("=== TestGenerator v" + getVersion() + " 시작 ===");
             System.out.println("테스트 디렉토리: " + new File(testDir).getAbsolutePath());
             System.out.println();
 
@@ -207,5 +219,59 @@ public class Main {
 
         generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(),
                                    analyzer.getPrimaryConstructor(), outputPath);
+    }
+
+    /**
+     * 버전 정보를 가져오기 (Maven properties 파일에서 읽기)
+     */
+    public static String getVersion() {
+        try (InputStream input = Main.class.getClassLoader().getResourceAsStream("version.properties")) {
+            if (input != null) {
+                Properties prop = new Properties();
+                prop.load(input);
+                return prop.getProperty("version", "unknown");
+            }
+        } catch (IOException e) {
+            // properties 파일을 읽을 수 없는 경우
+        }
+
+        // properties 파일이 없으면 annotation에서 읽기
+        Version versionAnnotation = Main.class.getAnnotation(Version.class);
+        if (versionAnnotation != null) {
+            return versionAnnotation.value();
+        }
+
+        // Package의 Implementation-Version 확인 (JAR에서 실행할 때)
+        Package pkg = Main.class.getPackage();
+        if (pkg != null && pkg.getImplementationVersion() != null) {
+            return pkg.getImplementationVersion();
+        }
+
+        return "unknown";
+    }
+
+    /**
+     * 버전 정보 출력
+     */
+    public static void printVersion() {
+        String version = getVersion();
+        System.out.println("TestGenerator version " + version);
+
+        try (InputStream input = Main.class.getClassLoader().getResourceAsStream("version.properties")) {
+            if (input != null) {
+                Properties prop = new Properties();
+                prop.load(input);
+                String artifactId = prop.getProperty("artifactId", "unknown");
+                String groupId = prop.getProperty("groupId", "unknown");
+                System.out.println("Artifact: " + groupId + ":" + artifactId);
+            }
+        } catch (IOException e) {
+            // properties 파일을 읽을 수 없는 경우 무시
+        }
+
+        Package pkg = Main.class.getPackage();
+        if (pkg != null && pkg.getImplementationTitle() != null) {
+            System.out.println("Implementation: " + pkg.getImplementationTitle());
+        }
     }
 }
