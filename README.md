@@ -382,6 +382,193 @@ src/
                 └── CalculatorTest.java            # 생성된 테스트 (예제)
 ```
 
+## 작동 과정
+
+### 전체 흐름
+
+```
+┌─────────────────┐
+│  Java 소스 파일  │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  JavaParser     │ ◄─── 1. 소스 코드 파싱
+│  (구문 분석)     │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  AST 순회        │ ◄─── 2. if문 노드 탐색
+│  (IfStmt 추출)   │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  조건식 분석      │ ◄─── 3. 변수, 연산자, 값 추출
+│  (Expression)    │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  경계값 생성      │ ◄─── 4. BVA 적용
+│  (Boundary)      │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  조합 생성        │ ◄─── 5. 카르테시안 곱
+│  (Cartesian)     │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  JUnit 코드 생성 │ ◄─── 6. 테스트 메서드 생성
+└─────────────────┘
+```
+
+### 단계별 설명
+
+#### 1단계: 입력 처리 (Main.java)
+
+```bash
+java Main src/main/java/Calculator.java src/test/java
+```
+
+- 커맨드라인 인자 처리 (소스 경로, 테스트 출력 경로)
+- 디렉토리 또는 단일 파일 모드 선택
+- 각 Java 파일에 대해 분석 시작
+
+#### 2단계: 소스 분석 (JavaSourceAnalyzer.java)
+
+**파일 파싱:**
+- JavaParser로 소스 코드를 AST(Abstract Syntax Tree)로 변환
+- 패키지명, 클래스명 추출
+- 생성자 정보 수집 (파라미터가 가장 많은 생성자 선택)
+
+**메서드별 if문 탐색:**
+- 각 메서드 내의 모든 if문 찾기
+- if-else-if 체인 감지 및 그룹화
+
+**조건식 분석:**
+```java
+// 입력 코드
+if (age >= 18 && isPremium)
+
+// 추출 결과
+- 변수: age, 연산자: >=, 값: 18, 타입: int
+- 변수: isPremium, 연산자: ==, 값: true, 타입: boolean
+```
+
+#### 3단계: 테스트 케이스 생성 (JUnitTestGenerator.java)
+
+**경계값 분석 (BVA):**
+```
+조건: age >= 18
+생성되는 값: 17, 18, 19, 0
+
+조건: isPremium (boolean)
+생성되는 값: true, false
+```
+
+**if-else-if 체인 최적화:**
+```java
+// 이런 코드가 있으면
+if (quantity > 100) { }
+else if (quantity > 50) { }
+else if (quantity > 10) { }
+
+// 체인으로 그룹화하여
+// 각 브랜치당 대표값 1개씩만 생성
+// → 테스트 수 대폭 감소 (84개 → 20개)
+```
+
+**카르테시안 곱:**
+```
+변수 조합:
+age = [17, 18, 19]
+isPremium = [true, false]
+
+결과: 3 × 2 = 6개 테스트 케이스
+1. age=17, isPremium=true
+2. age=17, isPremium=false
+3. age=18, isPremium=true
+4. age=18, isPremium=false
+5. age=19, isPremium=true
+6. age=19, isPremium=false
+```
+
+#### 4단계: 테스트 코드 생성
+
+JUnit 5 테스트 파일 생성:
+
+```java
+@Test
+@DisplayName("age=18, isPremium=true")
+public void testCheckAccess_Case1() {
+    // Given
+    int age = 18;
+    boolean isPremium = true;
+
+    // When
+    boolean result = target.checkAccess(age, isPremium);
+    System.out.println("[Test] checkAccess - Case 1: age=18, isPremium=true → result=true");
+
+    // Then
+    assertNotNull(result);
+}
+```
+
+**특별한 기능:**
+- **생성자 자동 인식**: 파라미터가 있는 생성자를 감지하여 객체 생성 코드 생성
+- **Getter/Setter 처리**: `getAge()` → `age` 필드로 매핑하여 생성자에 전달
+- **입력/출력 로깅**: 각 테스트 실행 시 입력 데이터와 결과 출력
+
+#### 5단계: 출력
+
+생성된 테스트 파일:
+```
+src/test/java/com/example/CalculatorTest.java
+```
+
+### 실행 예제
+
+```java
+// 입력: Calculator.java
+public class Calculator {
+    public String evaluateNumber(int number, boolean isPositive) {
+        if (number > 0 && isPositive) {
+            return "Positive and valid";
+        }
+        if (number < 0) {
+            return "Negative";
+        }
+        return "Unknown";
+    }
+}
+```
+
+**처리 과정:**
+1. if문 2개 감지
+2. 조건 추출: `number > 0`, `isPositive`, `number < 0`
+3. 값 생성: number=[-1,0,1], isPositive=[true,false]
+4. 조합: 3 × 2 = 6개 테스트 생성
+5. JUnit 코드 작성
+
+### 핵심 아키텍처
+
+```
+┌──────────────┐      ┌───────────────────┐      ┌────────────────────┐
+│   Main.java  │ ───> │ JavaSourceAnalyzer│ ───> │ JUnitTestGenerator │
+└──────────────┘      └───────────────────┘      └────────────────────┘
+   파일 처리              조건 추출                   테스트 생성
+                              ↓
+                      ┌──────────────┐
+                      │ ConditionInfo│ ← 데이터 모델
+                      │  TestCase    │
+                      └──────────────┘
+```
+
 ## 주요 클래스 설명
 
 ### JavaSourceAnalyzer

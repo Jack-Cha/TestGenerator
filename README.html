@@ -6,18 +6,19 @@
     <title>Java 분기 커버리지 테스트 자동 생성 도구</title>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', Helvetica, Arial, sans-serif;
             line-height: 1.6;
-            max-width: 900px;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 20px;
-            background: #f5f5f5;
+            color: #333;
+            background-color: #f5f5f5;
         }
         .container {
-            background: white;
+            background-color: white;
             padding: 40px;
             border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
         h1 {
             color: #2c3e50;
@@ -26,50 +27,55 @@
         }
         h2 {
             color: #34495e;
-            margin-top: 30px;
             border-bottom: 2px solid #ecf0f1;
             padding-bottom: 8px;
+            margin-top: 30px;
         }
         h3 {
-            color: #555;
-            margin-top: 20px;
+            color: #7f8c8d;
+        }
+        h4 {
+            color: #95a5a6;
         }
         code {
-            background: #f4f4f4;
+            background-color: #f8f9fa;
             padding: 2px 6px;
             border-radius: 3px;
-            font-family: 'Consolas', 'Monaco', monospace;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
             font-size: 0.9em;
+            color: #e74c3c;
         }
         pre {
-            background: #2d2d2d;
-            color: #f8f8f2;
-            padding: 15px;
-            border-radius: 5px;
+            background-color: #282c34;
+            color: #abb2bf;
+            padding: 16px;
+            border-radius: 6px;
             overflow-x: auto;
+            line-height: 1.5;
         }
         pre code {
-            background: none;
-            color: inherit;
+            background-color: transparent;
             padding: 0;
+            color: #abb2bf;
+            font-size: 0.95em;
         }
         ul, ol {
-            margin-left: 20px;
+            padding-left: 30px;
         }
         li {
             margin: 8px 0;
         }
-        .note {
-            background: #e8f4f8;
-            border-left: 4px solid #3498db;
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 4px;
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
         }
         table {
-            width: 100%;
             border-collapse: collapse;
-            margin: 15px 0;
+            width: 100%;
+            margin: 20px 0;
         }
         th, td {
             border: 1px solid #ddd;
@@ -77,126 +83,351 @@
             text-align: left;
         }
         th {
-            background: #3498db;
+            background-color: #3498db;
             color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        blockquote {
+            border-left: 4px solid #3498db;
+            margin: 20px 0;
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+            color: #555;
         }
         .emoji {
             font-size: 1.2em;
+        }
+        hr {
+            border: none;
+            border-top: 2px solid #ecf0f1;
+            margin: 30px 0;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Java 분기 커버리지 테스트 자동 생성 도구</h1>
+<h1 id="java">Java 분기 커버리지 테스트 자동 생성 도구</h1>
+<p>Java 소스 코드의 if문을 분석하여 모든 분기 조합을 테스트하는 JUnit 테스트 코드를 자동으로 생성하는 도구입니다.</p>
+<h2 id="_1">기능</h2>
+<ul>
+<li>Java 소스 코드 파싱 및 if문 추출</li>
+<li><strong>디렉토리 또는 개별 파일 단위 처리</strong> ⭐ NEW</li>
+<li><strong>getter/setter 메서드를 사용한 조건문 지원</strong> ⭐ NEW</li>
+<li><strong>if-else-if 체인 감지 및 상호 배타적 조건 처리</strong></li>
+<li>조건문에 사용된 변수 및 값 식별</li>
+<li><strong>대표값 기반 최적화된 테스트 케이스 생성</strong> ⭐ NEW</li>
+<li><strong>생성자 자동 인식 및 객체 생성</strong> ⭐ NEW</li>
+<li><strong>바로 실행 가능한 JUnit 5 테스트 코드 생성</strong> ⭐ NEW</li>
+<li><strong>테스트 실행 결과 자동 출력 (입력/출력 데이터)</strong> ⭐ NEW</li>
+<li><strong>Eclipse/IntelliJ 통합 지원</strong> ⭐ NEW</li>
+</ul>
+<h2 id="_2">요구사항</h2>
+<ul>
+<li>Java 11 이상</li>
+<li>Maven 3.x (선택사항 - Maven 없이도 실행 가능)</li>
+</ul>
+<h2 id="_3">설치 및 빌드</h2>
+<h3 id="maven">Maven 사용 시</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 의존성 설치 및 빌드</span>
+mvn<span class="w"> </span>clean<span class="w"> </span>install
 
-        <p>Java 소스 코드의 if문을 분석하여 모든 분기 조합을 테스트하는 JUnit 테스트 코드를 자동으로 생성하는 도구입니다.</p>
+<span class="c1"># 컴파일만 수행</span>
+mvn<span class="w"> </span>compile
+</code></pre></div>
 
-        <h2>기능</h2>
-        <ul>
-            <li>Java 소스 코드 파싱 및 if문 추출</li>
-            <li><strong>디렉토리 또는 개별 파일 단위 처리</strong> <span class="emoji">⭐</span> NEW</li>
-            <li><strong>getter/setter 메서드를 사용한 조건문 지원</strong> <span class="emoji">⭐</span> NEW</li>
-            <li><strong>if-else-if 체인 감지 및 상호 배타적 조건 처리</strong></li>
-            <li>조건문에 사용된 변수 및 값 식별</li>
-            <li><strong>대표값 기반 최적화된 테스트 케이스 생성</strong> <span class="emoji">⭐</span> NEW</li>
-            <li><strong>생성자 자동 인식 및 객체 생성</strong> <span class="emoji">⭐</span> NEW</li>
-            <li><strong>바로 실행 가능한 JUnit 5 테스트 코드 생성</strong> <span class="emoji">⭐</span> NEW</li>
-            <li><strong>테스트 실행 결과 자동 출력 (입력/출력 데이터)</strong> <span class="emoji">⭐</span> NEW</li>
-            <li><strong>Eclipse/IntelliJ 통합 지원</strong> <span class="emoji">⭐</span> NEW</li>
-        </ul>
+<h3 id="maven-eclipse-ide">Maven 미설치 시 (Eclipse 등 IDE 사용)</h3>
+<p>프로젝트를 Eclipse/IntelliJ에서 열면 자동으로 빌드됩니다.</p>
+<h2 id="_4">사용 방법</h2>
+<h3 id="1-eclipse-new">1. Eclipse에서 실행 (권장) ⭐ NEW</h3>
+<ol>
+<li><strong>Main.java</strong> 열기 (<code>src/main/java/com/testgen/Main.java</code>)</li>
+<li><strong>우클릭</strong> → <strong>Run As</strong> → <strong>Run Configurations...</strong></li>
+<li><strong>Arguments</strong> 탭에서 입력:<br />
+   ```<br />
+   # 디렉토리 전체 처리<br />
+   src/main/java/com/example src/test/java</li>
+</ol>
+<p># 또는 특정 파일만 처리<br />
+   src/main/java/com/example/Calculator.java src/test/java<br />
+   ```<br />
+4. <strong>Run</strong> 클릭</p>
+<h3 id="2-maven-windows-new">2. Maven 없이 실행 (Windows) ⭐ NEW</h3>
+<div class="codehilite"><pre><span></span><code>run-direct.bat
+</code></pre></div>
 
-        <h2>요구사항</h2>
-        <ul>
-            <li>Java 11 이상</li>
-            <li>Maven 3.x (선택사항 - Maven 없이도 실행 가능)</li>
-        </ul>
+<p>이 스크립트는 Maven 없이 Java 명령어로 직접 실행합니다.</p>
+<h3 id="3-maven">3. Maven으로 실행</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 디렉토리 전체 처리</span>
+mvn<span class="w"> </span>exec:java<span class="w"> </span>-Dexec.mainClass<span class="o">=</span><span class="s2">&quot;com.testgen.Main&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-Dexec.args<span class="o">=</span><span class="s2">&quot;src/main/java/com/example src/test/java&quot;</span>
 
-        <h2>설치 및 빌드</h2>
+<span class="c1"># 특정 파일만 처리</span>
+mvn<span class="w"> </span>exec:java<span class="w"> </span>-Dexec.mainClass<span class="o">=</span><span class="s2">&quot;com.testgen.Main&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-Dexec.args<span class="o">=</span><span class="s2">&quot;src/main/java/com/example/Calculator.java src/test/java&quot;</span>
+</code></pre></div>
 
-        <h3>Maven 사용 시</h3>
-        <pre><code># 의존성 설치 및 빌드
-mvn clean install
+<p><strong>주의</strong>: 최신 버전은 <strong>디렉토리 또는 파일 단위</strong>로 실행됩니다.<br />
+- 첫 번째 인자: 소스 디렉토리 또는 Java 파일<br />
+  - 디렉토리: 하위 디렉토리 포함 모든 Java 파일 처리<br />
+  - 파일: 해당 파일만 처리<br />
+- 두 번째 인자: 테스트 생성 디렉토리</p>
+<h3 id="4-java">4. Java 코드에서 사용 (레거시)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">com.testgen.Main</span><span class="p">;</span>
 
-# 컴파일만 수행
-mvn compile</code></pre>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">TestGenerator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">IOException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Main</span><span class="p">.</span><span class="na">generateTestForFile</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;src/main/java/com/example/Calculator.java&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s">&quot;src/test/java/com/example/CalculatorTest.java&quot;</span>
+<span class="w">        </span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
 
-        <h3>Maven 미설치 시 (Eclipse 등 IDE 사용)</h3>
-        <p>프로젝트를 Eclipse/IntelliJ에서 열면 자동으로 빌드됩니다.</p>
+<h2 id="_5">지원하는 조건문 패턴</h2>
+<h3 id="1">1. 비교 연산자</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">18</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">price</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
 
-        <h2>사용 방법</h2>
+<h3 id="2-gettersetter-new">2. Getter/Setter 메서드 ⭐ NEW</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">18</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">person</span><span class="p">.</span><span class="na">getName</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="s">&quot;Admin&quot;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">product</span><span class="p">.</span><span class="na">getPrice</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">100.0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isActive</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
 
-        <h3>1. Eclipse에서 실행 (권장) <span class="emoji">⭐</span> NEW</h3>
-        <ol>
-            <li><strong>Main.java</strong> 열기 (<code>src/main/java/com/testgen/Main.java</code>)</li>
-            <li><strong>우클릭</strong> → <strong>Run As</strong> → <strong>Run Configurations...</strong></li>
-            <li><strong>Arguments</strong> 탭에서 입력:
-                <pre><code># 디렉토리 전체 처리
-src/main/java/com/example src/test/java
+<h3 id="3">3. 논리 연산자</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">18</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isValid</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">18</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isActive</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">status</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">&quot;premium&quot;</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
 
-# 또는 특정 파일만 처리
-src/main/java/com/example/Calculator.java src/test/java</code></pre>
-            </li>
-            <li><strong>Run</strong> 클릭</li>
-        </ol>
+<h3 id="4-boolean">4. Boolean 변수</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isActive</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">isDeleted</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">hasPermission</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
 
-        <h3>2. Maven 없이 실행 (Windows) <span class="emoji">⭐</span> NEW</h3>
-        <pre><code>run-direct.bat</code></pre>
-        <p>이 스크립트는 Maven 없이 Java 명령어로 직접 실행합니다.</p>
+<h3 id="5">5. 복합 조건</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">18</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">country</span><span class="p">.</span><span class="na">equals</span><span class="p">(</span><span class="s">&quot;USA&quot;</span><span class="p">))</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">isPremium</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">65</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">getSalary</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">50000.0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
 
-        <h3>3. Maven으로 실행</h3>
-        <pre><code># 디렉토리 전체 처리
-mvn exec:java -Dexec.mainClass="com.testgen.Main" \
-  -Dexec.args="src/main/java/com/example src/test/java"
+<h2 id="_6">예제</h2>
+<h3 id="1-calculatorjava">예제 1: 기본 변수 사용 (Calculator.java)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.example</span><span class="p">;</span>
 
-# 특정 파일만 처리
-mvn exec:java -Dexec.mainClass="com.testgen.Main" \
-  -Dexec.args="src/main/java/com/example/Calculator.java src/test/java"</code></pre>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Calculator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">evaluateNumber</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isPositive</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isPositive</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Positive and valid&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
 
-        <div class="note">
-            <strong>주의:</strong> 최신 버전은 <strong>디렉토리 또는 파일 단위</strong>로 실행됩니다.
-            <ul>
-                <li>첫 번째 인자: 소스 디렉토리 또는 Java 파일
-                    <ul>
-                        <li>디렉토리: 하위 디렉토리 포함 모든 Java 파일 처리</li>
-                        <li>파일: 해당 파일만 처리</li>
-                    </ul>
-                </li>
-                <li>두 번째 인자: 테스트 생성 디렉토리</li>
-            </ul>
-        </div>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Negative&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
 
-        <h3>4. Java 코드에서 사용 (레거시)</h3>
-        <pre><code>import com.testgen.Main;
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Zero&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
 
-public class TestGenerator {
-    public static void main(String[] args) throws IOException {
-        Main.generateTestForFile(
-            "src/main/java/com/example/Calculator.java",
-            "src/test/java/com/example/CalculatorTest.java"
-        );
-    }
-}</code></pre>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Unknown&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
 
-        <h2>지원하는 조건문 패턴</h2>
+<h3 id="new">생성된 테스트 코드 ⭐ NEW (실행 가능)</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.example</span><span class="p">;</span>
 
-        <h3>1. 비교 연산자</h3>
-        <pre><code>if (age &gt; 18) { }
-if (count == 0) { }
-if (price &gt;= 100) { }</code></pre>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Test</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.DisplayName</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.AfterAll</span><span class="p">;</span>
+<span class="kn">import static</span><span class="w"> </span><span class="nn">org.junit.jupiter.api.Assertions.*</span><span class="p">;</span>
 
-        <h3>2. 논리 연산자</h3>
-        <pre><code>if (age &gt; 18 &amp;&amp; isValid) { }
-if (count &lt; 10 || status.equals("premium")) { }</code></pre>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">CalculatorTest</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Calculator</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Calculator</span><span class="p">();</span>
 
-        <h3>3. Boolean 변수</h3>
-        <pre><code>if (isActive) { }
-if (!isDeleted) { }</code></pre>
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="nd">@DisplayName</span><span class="p">(</span><span class="s">&quot;number=0, isPositive=true&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">testEvaluateNumber_Case1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Given</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isPositive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
 
-        <h3>4. 복합 조건</h3>
-        <pre><code>if ((age &gt; 18 &amp;&amp; country.equals("USA")) || isPremium) { }</code></pre>
+<span class="w">        </span><span class="c1">// When</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">target</span><span class="p">.</span><span class="na">evaluateNumber</span><span class="p">(</span><span class="n">number</span><span class="p">,</span><span class="w"> </span><span class="n">isPositive</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;[Test] evaluateNumber - Case 1: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;number=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;, &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;isPositive=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">isPositive</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; → result=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
 
-        <h2>프로젝트 구조</h2>
-        <pre><code>src/
+<span class="w">        </span><span class="c1">// Then</span>
+<span class="w">        </span><span class="n">assertNotNull</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// TODO: 예상 결과 확인 (필요시 수정)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="nd">@DisplayName</span><span class="p">(</span><span class="s">&quot;number=1, isPositive=true&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">testEvaluateNumber_Case2</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Given</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isPositive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// When</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">target</span><span class="p">.</span><span class="na">evaluateNumber</span><span class="p">(</span><span class="n">number</span><span class="p">,</span><span class="w"> </span><span class="n">isPositive</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;[Test] evaluateNumber - Case 2: &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;number=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">number</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;, &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;isPositive=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">isPositive</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; → result=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Then</span>
+<span class="w">        </span><span class="n">assertNotNull</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// TODO: 예상 결과 확인 (필요시 수정)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// ... 추가 테스트 케이스들</span>
+
+<span class="w">    </span><span class="nd">@AfterAll</span>
+<span class="w">    </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">printTestSummary</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">();</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;========================================&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;Total test cases executed: 6&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;========================================&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>특징:</strong><br />
+- ✅ 바로 실행 가능한 코드 생성<br />
+- ✅ 입력/출력 데이터 한 줄 출력<br />
+- ✅ 전체 테스트 케이스 수 자동 출력</p>
+<h3 id="2-gettersetter-personjava-new">예제 2: Getter/Setter 사용 (Person.java) ⭐ NEW</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.example</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Person</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">salary</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">active</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Person</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">salary</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">active</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">age</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">salary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">salary</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">active</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getAge</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">age</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="nf">getSalary</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">salary</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isActive</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">active</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">checkStatus</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">18</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Adult&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">13</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Child&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isActive</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Active User&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getAge</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">65</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">getSalary</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">50000.0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Senior with good salary&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Unknown&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="_7">생성된 테스트 코드</h3>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">PersonTest</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Person</span><span class="w"> </span><span class="n">target</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="nd">@DisplayName</span><span class="p">(</span><span class="s">&quot;getAge()=19&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">testCheckStatus_Case1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Given</span>
+<span class="w">        </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Person</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;test&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// ✅ 생성자로 객체 생성</span>
+
+<span class="w">        </span><span class="c1">// When</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">target</span><span class="p">.</span><span class="na">checkStatus</span><span class="p">();</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;[Test] checkStatus - Case 1: → result=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Then</span>
+<span class="w">        </span><span class="n">assertNotNull</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Test</span>
+<span class="w">    </span><span class="nd">@DisplayName</span><span class="p">(</span><span class="s">&quot;getAge()=12&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">testCheckStatus_Case2</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Given</span>
+<span class="w">        </span><span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Person</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;test&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">);</span><span class="w">  </span><span class="c1">// ✅ 다른 age 값</span>
+
+<span class="w">        </span><span class="c1">// When</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">target</span><span class="p">.</span><span class="na">checkStatus</span><span class="p">();</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;[Test] checkStatus - Case 2: → result=&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Then</span>
+<span class="w">        </span><span class="n">assertNotNull</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>특징:</strong><br />
+- ✅ <strong>Getter 메서드 자동 인식</strong> (<code>getAge()</code>, <code>isActive()</code>, <code>getSalary()</code>)<br />
+- ✅ <strong>생성자 자동 감지 및 객체 생성</strong><br />
+- ✅ <strong>각 테스트마다 다른 값으로 객체 생성</strong></p>
+<h2 id="_8">실행 결과 예제</h2>
+<h3 id="1_1">1. 테스트 생성 시</h3>
+<p><strong>디렉토리 전체 처리:</strong></p>
+<div class="codehilite"><pre><span></span><code>=== TestGenerator 시작 ===
+테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
+
+디렉토리 모드
+소스 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example
+발견된 Java 파일: 1개
+
+처리 중: Calculator.java
+  생성 완료: src\test\java\com\example\CalculatorTest.java
+
+=== 완료 ===
+성공: 1개
+실패: 0개
+</code></pre></div>
+
+<p><strong>특정 파일만 처리:</strong></p>
+<div class="codehilite"><pre><span></span><code>=== TestGenerator 시작 ===
+테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
+
+단일 파일 모드
+소스 파일: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example\Calculator.java
+발견된 Java 파일: 1개
+
+처리 중: Calculator.java
+  생성 완료: src\test\java\com\example\CalculatorTest.java
+
+=== 완료 ===
+성공: 1개
+실패: 0개
+</code></pre></div>
+
+<h3 id="2-new">2. 테스트 실행 시 ⭐ NEW</h3>
+<div class="codehilite"><pre><span></span><code><span class="o">[</span><span class="n">Test</span><span class="o">]</span><span class="w"> </span><span class="n">checkPermission</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">Case</span><span class="w"> </span><span class="mi">1</span><span class="err">:</span><span class="w"> </span><span class="n">age</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span><span class="w"> </span><span class="k">role</span><span class="o">=</span><span class="k">admin</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">result</span><span class="o">=</span><span class="k">true</span>
+<span class="o">[</span><span class="n">Test</span><span class="o">]</span><span class="w"> </span><span class="n">checkPermission</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">Case</span><span class="w"> </span><span class="mi">2</span><span class="err">:</span><span class="w"> </span><span class="n">age</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span><span class="w"> </span><span class="k">role</span><span class="o">=</span><span class="k">user</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">result</span><span class="o">=</span><span class="k">true</span>
+<span class="o">[</span><span class="n">Test</span><span class="o">]</span><span class="w"> </span><span class="n">evaluateNumber</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">Case</span><span class="w"> </span><span class="mi">1</span><span class="err">:</span><span class="w"> </span><span class="n">number</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">isPositive</span><span class="o">=</span><span class="k">true</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">result</span><span class="o">=</span><span class="n">Positive</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">valid</span>
+<span class="o">[</span><span class="n">Test</span><span class="o">]</span><span class="w"> </span><span class="n">evaluateNumber</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">Case</span><span class="w"> </span><span class="mi">2</span><span class="err">:</span><span class="w"> </span><span class="n">number</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">isPositive</span><span class="o">=</span><span class="k">false</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">result</span><span class="o">=</span><span class="n">Zero</span>
+<span class="o">[</span><span class="n">Test</span><span class="o">]</span><span class="w"> </span><span class="n">evaluateNumber</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">Case</span><span class="w"> </span><span class="mi">3</span><span class="err">:</span><span class="w"> </span><span class="n">number</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">isPositive</span><span class="o">=</span><span class="k">false</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">result</span><span class="o">=</span><span class="n">Negative</span>
+<span class="o">[</span><span class="n">Test</span><span class="o">]</span><span class="w"> </span><span class="n">calculateDiscount</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">Case</span><span class="w"> </span><span class="mi">1</span><span class="err">:</span><span class="w"> </span><span class="n">quantity</span><span class="o">=</span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="o">=</span><span class="mf">1001.0</span><span class="p">,</span><span class="w"> </span><span class="n">isMember</span><span class="o">=</span><span class="k">true</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">result</span><span class="o">=</span><span class="mf">0.28</span>
+<span class="o">[</span><span class="n">Test</span><span class="o">]</span><span class="w"> </span><span class="n">calculateDiscount</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">Case</span><span class="w"> </span><span class="mi">2</span><span class="err">:</span><span class="w"> </span><span class="n">quantity</span><span class="o">=</span><span class="mi">101</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="o">=</span><span class="mf">1001.0</span><span class="p">,</span><span class="w"> </span><span class="n">isMember</span><span class="o">=</span><span class="k">false</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="k">result</span><span class="o">=</span><span class="mf">0.23</span>
+<span class="p">...</span><span class="w"> </span><span class="p">(</span><span class="n">중략</span><span class="p">)</span><span class="w"> </span><span class="p">...</span>
+
+<span class="o">========================================</span>
+<span class="n">Total</span><span class="w"> </span><span class="n">test</span><span class="w"> </span><span class="n">cases</span><span class="w"> </span><span class="nl">executed</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
+<span class="o">========================================</span>
+</code></pre></div>
+
+<p><strong>각 테스트의 입력 데이터와 결과를 한눈에 확인할 수 있습니다!</strong></p>
+<h2 id="_9">프로젝트 구조</h2>
+<div class="codehilite"><pre><span></span><code>src/
 ├── main/
 │   └── java/
 │       ├── com/
@@ -215,145 +446,269 @@ if (!isDeleted) { }</code></pre>
     └── java/
         └── com/
             └── example/
-                └── CalculatorTest.java            # 생성된 테스트 (예제)</code></pre>
+                └── CalculatorTest.java            # 생성된 테스트 (예제)
+</code></pre></div>
 
-        <h2>주요 클래스 설명</h2>
+<h2 id="_10">작동 과정</h2>
+<h3 id="_11">전체 흐름</h3>
+<div class="codehilite"><pre><span></span><code>┌─────────────────┐
+│  Java 소스 파일  │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  JavaParser     │ ◄─── 1. 소스 코드 파싱
+│  (구문 분석)     │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  AST 순회        │ ◄─── 2. if문 노드 탐색
+│  (IfStmt 추출)   │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  조건식 분석      │ ◄─── 3. 변수, 연산자, 값 추출
+│  (Expression)    │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  경계값 생성      │ ◄─── 4. BVA 적용
+│  (Boundary)      │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  조합 생성        │ ◄─── 5. 카르테시안 곱
+│  (Cartesian)     │
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  JUnit 코드 생성 │ ◄─── 6. 테스트 메서드 생성
+└─────────────────┘
+</code></pre></div>
 
-        <h3>JavaSourceAnalyzer</h3>
-        <ul>
-            <li>JavaParser 라이브러리를 사용하여 Java 소스 코드 파싱</li>
-            <li>if문 추출 및 조건식 분석</li>
-            <li>변수, 연산자, 값 식별</li>
-        </ul>
+<h3 id="_12">단계별 설명</h3>
+<h4 id="1-mainjava">1단계: 입력 처리 (Main.java)</h4>
+<div class="codehilite"><pre><span></span><code>java<span class="w"> </span>Main<span class="w"> </span>src/main/java/Calculator.java<span class="w"> </span>src/test/java
+</code></pre></div>
 
-        <h3>JUnitTestGenerator</h3>
-        <ul>
-            <li>모든 변수 값 조합 생성 (카르테시안 곱)</li>
-            <li>경계값 추가 (boundary value analysis)</li>
-            <li>JUnit 5 테스트 코드 생성</li>
-        </ul>
+<ul>
+<li>커맨드라인 인자 처리 (소스 경로, 테스트 출력 경로)</li>
+<li>디렉토리 또는 단일 파일 모드 선택</li>
+<li>각 Java 파일에 대해 분석 시작</li>
+</ul>
+<h4 id="2-javasourceanalyzerjava">2단계: 소스 분석 (JavaSourceAnalyzer.java)</h4>
+<p><strong>파일 파싱:</strong><br />
+- JavaParser로 소스 코드를 AST(Abstract Syntax Tree)로 변환<br />
+- 패키지명, 클래스명 추출<br />
+- 생성자 정보 수집 (파라미터가 가장 많은 생성자 선택)</p>
+<p><strong>메서드별 if문 탐색:</strong><br />
+- 각 메서드 내의 모든 if문 찾기<br />
+- if-else-if 체인 감지 및 그룹화</p>
+<p><strong>조건식 분석:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 입력 코드</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">18</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isPremium</span><span class="p">)</span>
 
-        <h3>ConditionInfo</h3>
-        <ul>
-            <li>if문의 조건 정보 저장</li>
-            <li>변수별 조건 및 타입 정보 관리</li>
-        </ul>
+<span class="c1">// 추출 결과</span>
+<span class="o">-</span><span class="w"> </span><span class="n">변수</span><span class="p">:</span><span class="w"> </span><span class="n">age</span><span class="p">,</span><span class="w"> </span><span class="n">연산자</span><span class="p">:</span><span class="w"> </span><span class="o">&gt;=</span><span class="p">,</span><span class="w"> </span><span class="n">값</span><span class="p">:</span><span class="w"> </span><span class="mi">18</span><span class="p">,</span><span class="w"> </span><span class="n">타입</span><span class="p">:</span><span class="w"> </span><span class="kt">int</span>
+<span class="o">-</span><span class="w"> </span><span class="n">변수</span><span class="p">:</span><span class="w"> </span><span class="n">isPremium</span><span class="p">,</span><span class="w"> </span><span class="n">연산자</span><span class="p">:</span><span class="w"> </span><span class="o">==</span><span class="p">,</span><span class="w"> </span><span class="n">값</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">타입</span><span class="p">:</span><span class="w"> </span><span class="kt">boolean</span>
+</code></pre></div>
 
-        <h3>TestCase</h3>
-        <ul>
-            <li>각 테스트 케이스의 변수 값 조합 저장</li>
-            <li>테스트 설명 생성</li>
-        </ul>
+<h4 id="3-junittestgeneratorjava">3단계: 테스트 케이스 생성 (JUnitTestGenerator.java)</h4>
+<p><strong>경계값 분석 (BVA):</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="err">조건</span><span class="o">:</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">18</span>
+<span class="err">생성되는</span><span class="w"> </span><span class="err">값</span><span class="o">:</span><span class="w"> </span><span class="mi">17</span><span class="o">,</span><span class="w"> </span><span class="mi">18</span><span class="o">,</span><span class="w"> </span><span class="mi">19</span><span class="o">,</span><span class="w"> </span><span class="mi">0</span>
 
-        <h2>제한사항</h2>
-        <ul>
-            <li>메서드 체이닝 분석 제한적 (<code>getName().substring(0,1)</code> 등)</li>
-            <li>복잡한 메서드 호출 결과 분석 제한적 (<code>role.equals("admin")</code> 일부 지원)</li>
-            <li>객체 필드 직접 접근 시 타입 추론 제한적</li>
-        </ul>
+<span class="err">조건</span><span class="o">:</span><span class="w"> </span><span class="n">isPremium</span><span class="w"> </span><span class="o">(</span><span class="n">boolean</span><span class="o">)</span>
+<span class="err">생성되는</span><span class="w"> </span><span class="err">값</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="o">,</span><span class="w"> </span><span class="kc">false</span>
+</code></pre></div>
 
-        <h2>최근 개선 사항 <span class="emoji">⭐</span></h2>
+<p><strong>if-else-if 체인 최적화:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 이런 코드가 있으면</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">quantity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">quantity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">quantity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
 
-        <h3>v2.2 - Getter/Setter 지원 및 생성자 자동 처리</h3>
-        <ul>
-            <li>✅ <strong>Getter/Setter 메서드를 조건문에 사용 가능</strong> (<code>getAge() &gt; 18</code>)</li>
-            <li>✅ <strong>생성자 자동 인식 및 파라미터로 객체 생성</strong></li>
-            <li>✅ <strong>메서드 이름에서 타입 추론</strong> (<code>getAge()</code> → int, <code>getName()</code> → String)</li>
-            <li>✅ <strong>객체 타입 파라미터 자동 생성</strong> (<code>Person other</code> → <code>new Person(...)</code>)</li>
-            <li>✅ <strong>메서드 체이닝 필터링</strong> (<code>getName().length()</code> 무시, <code>getName()</code> 사용)</li>
-        </ul>
+<span class="c1">// 체인으로 그룹화하여</span>
+<span class="c1">// 각 브랜치당 대표값 1개씩만 생성</span>
+<span class="c1">// → 테스트 수 대폭 감소 (84개 → 20개)</span>
+</code></pre></div>
 
-        <h3>v2.1 - 파일 단위 처리 지원</h3>
-        <ul>
-            <li>✅ 디렉토리 또는 개별 파일 모두 처리 가능</li>
-            <li>✅ 특정 파일만 테스트 코드 생성 기능 추가</li>
-        </ul>
+<p><strong>카르테시안 곱:</strong></p>
+<div class="codehilite"><pre><span></span><code>변수 조합:
+age = [17, 18, 19]
+isPremium = [true, false]
 
-        <h3>v2.0 - 실행 가능한 테스트 코드 생성</h3>
-        <ul>
-            <li>✅ TODO 주석 제거, 바로 실행 가능한 코드 생성</li>
-            <li>✅ 입력/출력 데이터 한 줄 출력</li>
-            <li>✅ 전체 테스트 케이스 수 자동 출력</li>
-            <li>✅ Eclipse 실행 방법 추가</li>
-            <li>✅ Maven 없이 실행 가능 (<code>run-direct.bat</code>)</li>
-            <li>✅ 테스트 생성 전략 최적화 (84개 → 20개)</li>
-        </ul>
+결과: 3 × 2 = 6개 테스트 케이스
+1. age=17, isPremium=true
+2. age=17, isPremium=false
+3. age=18, isPremium=true
+4. age=18, isPremium=false
+5. age=19, isPremium=true
+6. age=19, isPremium=false
+</code></pre></div>
 
-        <h3>v1.1 - if-else-if 체인 지원</h3>
-        <p>이전 버전에서는 모든 if문을 독립적으로 처리하여 불필요한 테스트 케이스가 생성되었습니다.</p>
-        <p><strong>개선:</strong></p>
-        <ul>
-            <li><code>ConditionInfo</code>: 체인 인덱스, 상호 배타성 플래그 추가</li>
-            <li><code>JavaSourceAnalyzer</code>: if-else-if 체인 자동 감지</li>
-            <li><code>JUnitTestGenerator</code>: 브랜치별 조합 생성 로직</li>
-        </ul>
+<h4 id="4">4단계: 테스트 코드 생성</h4>
+<p>JUnit 5 테스트 파일 생성:</p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@Test</span>
+<span class="nd">@DisplayName</span><span class="p">(</span><span class="s">&quot;age=18, isPremium=true&quot;</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">testCheckAccess_Case1</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Given</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">18</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isPremium</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
 
-        <h2>향후 개선 사항</h2>
-        <ul>
-            <li>✅ <del>if-else-if 체인 지원</del> <strong>완료 (v1.1)</strong></li>
-            <li>✅ <del>실행 가능한 테스트 코드 생성</del> <strong>완료 (v2.0)</strong></li>
-            <li>✅ <del>테스트 개수 최적화</del> <strong>완료 (v2.0)</strong></li>
-            <li>✅ <del>Getter/Setter 메서드 지원</del> <strong>완료 (v2.2)</strong></li>
-            <li>✅ <del>생성자 자동 인식</del> <strong>완료 (v2.2)</strong></li>
-            <li>☐ 메서드 체이닝 완전 지원 (<code>getName().substring(0,1)</code> 등)</li>
-            <li>☐ 복잡한 메서드 호출 분석 개선 (<code>role.equals("admin")</code> 등)</li>
-            <li>☐ 예상 결과 자동 생성</li>
-            <li>☐ Switch문 지원</li>
-            <li>☐ 삼항 연산자 지원</li>
-            <li>☐ Mockito 통합</li>
-            <li>☐ 테스트 커버리지 리포트 생성</li>
-        </ul>
+<span class="w">    </span><span class="c1">// When</span>
+<span class="w">    </span><span class="kt">boolean</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">target</span><span class="p">.</span><span class="na">checkAccess</span><span class="p">(</span><span class="n">age</span><span class="p">,</span><span class="w"> </span><span class="n">isPremium</span><span class="p">);</span>
+<span class="w">    </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;[Test] checkAccess - Case 1: age=18, isPremium=true → result=true&quot;</span><span class="p">);</span>
 
-        <h2>실행 결과 예제</h2>
+<span class="w">    </span><span class="c1">// Then</span>
+<span class="w">    </span><span class="n">assertNotNull</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
 
-        <h3>1. 테스트 생성 시</h3>
+<p><strong>특별한 기능:</strong><br />
+- <strong>생성자 자동 인식</strong>: 파라미터가 있는 생성자를 감지하여 객체 생성 코드 생성<br />
+- <strong>Getter/Setter 처리</strong>: <code>getAge()</code> → <code>age</code> 필드로 매핑하여 생성자에 전달<br />
+- <strong>입력/출력 로깅</strong>: 각 테스트 실행 시 입력 데이터와 결과 출력</p>
+<h4 id="5_1">5단계: 출력</h4>
+<p>생성된 테스트 파일:</p>
+<div class="codehilite"><pre><span></span><code>src/test/java/com/example/CalculatorTest.java
+</code></pre></div>
 
-        <p><strong>디렉토리 전체 처리:</strong></p>
-        <pre><code>=== TestGenerator 시작 ===
-테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
+<h3 id="_13">실행 예제</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 입력: Calculator.java</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Calculator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">evaluateNumber</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">number</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isPositive</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isPositive</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Positive and valid&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">number</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Negative&quot;</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Unknown&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
 
-디렉토리 모드
-소스 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example
-발견된 Java 파일: 1개
+<p><strong>처리 과정:</strong><br />
+1. if문 2개 감지<br />
+2. 조건 추출: <code>number &gt; 0</code>, <code>isPositive</code>, <code>number &lt; 0</code><br />
+3. 값 생성: number=[-1,0,1], isPositive=[true,false]<br />
+4. 조합: 3 × 2 = 6개 테스트 생성<br />
+5. JUnit 코드 작성</p>
+<h3 id="_14">핵심 아키텍처</h3>
+<div class="codehilite"><pre><span></span><code>┌──────────────┐      ┌───────────────────┐      ┌────────────────────┐
+│   Main.java  │ ───&gt; │ JavaSourceAnalyzer│ ───&gt; │ JUnitTestGenerator │
+└──────────────┘      └───────────────────┘      └────────────────────┘
+   파일 처리              조건 추출                   테스트 생성
+                              ↓
+                      ┌──────────────┐
+                      │ ConditionInfo│ ← 데이터 모델
+                      │  TestCase    │
+                      └──────────────┘
+</code></pre></div>
 
-처리 중: Calculator.java
-  생성 완료: src\test\java\com\example\CalculatorTest.java
+<h2 id="_15">주요 클래스 설명</h2>
+<h3 id="javasourceanalyzer">JavaSourceAnalyzer</h3>
+<ul>
+<li>JavaParser 라이브러리를 사용하여 Java 소스 코드 파싱</li>
+<li>if문 추출 및 조건식 분석</li>
+<li>변수, 연산자, 값 식별</li>
+</ul>
+<h3 id="junittestgenerator">JUnitTestGenerator</h3>
+<ul>
+<li>모든 변수 값 조합 생성 (카르테시안 곱)</li>
+<li>경계값 추가 (boundary value analysis)</li>
+<li>JUnit 5 테스트 코드 생성</li>
+</ul>
+<h3 id="conditioninfo">ConditionInfo</h3>
+<ul>
+<li>if문의 조건 정보 저장</li>
+<li>변수별 조건 및 타입 정보 관리</li>
+</ul>
+<h3 id="testcase">TestCase</h3>
+<ul>
+<li>각 테스트 케이스의 변수 값 조합 저장</li>
+<li>테스트 설명 생성</li>
+</ul>
+<h2 id="new_1">테스트 생성 전략 ⭐ NEW</h2>
+<h3 id="v20">현재 전략: 대표값 기반 테스트 (v2.0)</h3>
+<p><strong>목표:</strong> 최소한의 테스트로 모든 분기 커버</p>
+<p><strong>규칙:</strong><br />
+1. <strong>if-else-if 체인</strong>: 각 브랜치당 대표값 1개<br />
+2. <strong>독립적인 if문</strong>: 조건을 만족하는 대표값 1개<br />
+3. <strong>boolean 변수</strong>: true/false 둘 다 테스트<br />
+4. <strong>경계값 분석</strong>: 제거 (과도한 테스트 방지)</p>
+<p><strong>예시:</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">quantity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w">      </span><span class="c1">// 대표값: 101</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">quantity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">50</span><span class="p">)</span><span class="w">  </span><span class="c1">// 대표값: 51</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">quantity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w">  </span><span class="c1">// 대표값: 11</span>
 
-=== 완료 ===
-성공: 1개
-실패: 0개</code></pre>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isMember</span><span class="p">)</span><span class="w">            </span><span class="c1">// true, false</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">price</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span><span class="w">        </span><span class="c1">// 대표값: 1001</span>
+</code></pre></div>
 
-        <p><strong>특정 파일만 처리:</strong></p>
-        <pre><code>=== TestGenerator 시작 ===
-테스트 디렉토리: D:\GitHub\TestGenerator\TestGenerator\src\test\java
-
-단일 파일 모드
-소스 파일: D:\GitHub\TestGenerator\TestGenerator\src\main\java\com\example\Calculator.java
-발견된 Java 파일: 1개
-
-처리 중: Calculator.java
-  생성 완료: src\test\java\com\example\CalculatorTest.java
-
-=== 완료 ===
-성공: 1개
-실패: 0개</code></pre>
-
-        <h3>2. 테스트 실행 시 <span class="emoji">⭐</span> NEW</h3>
-        <pre><code>[Test] checkPermission - Case 1: age=18, role=admin → result=true
-[Test] checkPermission - Case 2: age=13, role=user → result=true
-[Test] evaluateNumber - Case 1: number=1, isPositive=true → result=Positive and valid
-[Test] evaluateNumber - Case 2: number=0, isPositive=false → result=Zero
-[Test] evaluateNumber - Case 3: number=-1, isPositive=false → result=Negative
-... (중략) ...
-
-========================================
-Total test cases executed: 20
-========================================</code></pre>
-
-        <p><strong>각 테스트의 입력 데이터와 결과를 한눈에 확인할 수 있습니다!</strong></p>
-
-        <h2>라이선스</h2>
-        <p>MIT License</p>
+<p>→ 테스트 수: 3 (체인) × 2 (boolean) × 1 (price) = <strong>6개</strong></p>
+<p><strong>장점:</strong><br />
+- ✅ 모든 분기 커버<br />
+- ✅ 관리 가능한 테스트 수 (84개 → 20개)<br />
+- ✅ 중복 제거</p>
+<h2 id="_16">제한사항</h2>
+<ul>
+<li>메서드 체이닝 분석 제한적 (<code>getName().substring(0,1)</code> 등)</li>
+<li>복잡한 메서드 호출 결과 분석 제한적 (<code>role.equals("admin")</code> 일부 지원)</li>
+<li>객체 필드 직접 접근 시 타입 추론 제한적</li>
+</ul>
+<h2 id="_17">최근 개선 사항 ⭐</h2>
+<h3 id="v22-gettersetter">v2.2 - Getter/Setter 지원 및 생성자 자동 처리</h3>
+<ul>
+<li>✅ <strong>Getter/Setter 메서드를 조건문에 사용 가능</strong> (<code>getAge() &gt; 18</code>)</li>
+<li>✅ <strong>생성자 자동 인식 및 파라미터로 객체 생성</strong></li>
+<li>✅ <strong>메서드 이름에서 타입 추론</strong> (<code>getAge()</code> → int, <code>getName()</code> → String)</li>
+<li>✅ <strong>객체 타입 파라미터 자동 생성</strong> (<code>Person other</code> → <code>new Person(...)</code>)</li>
+<li>✅ <strong>메서드 체이닝 필터링</strong> (<code>getName().length()</code> 무시, <code>getName()</code> 사용)</li>
+</ul>
+<h3 id="v21-">v2.1 - 파일 단위 처리 지원</h3>
+<ul>
+<li>✅ 디렉토리 또는 개별 파일 모두 처리 가능</li>
+<li>✅ 특정 파일만 테스트 코드 생성 기능 추가</li>
+</ul>
+<h3 id="v20-">v2.0 - 실행 가능한 테스트 코드 생성</h3>
+<ul>
+<li>✅ TODO 주석 제거, 바로 실행 가능한 코드 생성</li>
+<li>✅ 입력/출력 데이터 한 줄 출력</li>
+<li>✅ 전체 테스트 케이스 수 자동 출력</li>
+<li>✅ Eclipse 실행 방법 추가</li>
+<li>✅ Maven 없이 실행 가능 (<code>run-direct.bat</code>)</li>
+<li>✅ 테스트 생성 전략 최적화 (84개 → 20개)</li>
+</ul>
+<h3 id="v11-if-else-if">v1.1 - if-else-if 체인 지원</h3>
+<p>이전 버전에서는 모든 if문을 독립적으로 처리하여 불필요한 테스트 케이스가 생성되었습니다.</p>
+<p><strong>개선:</strong><br />
+- <code>ConditionInfo</code>: 체인 인덱스, 상호 배타성 플래그 추가<br />
+- <code>JavaSourceAnalyzer</code>: if-else-if 체인 자동 감지<br />
+- <code>JUnitTestGenerator</code>: 브랜치별 조합 생성 로직</p>
+<h2 id="_18">향후 개선 사항</h2>
+<ul>
+<li>[x] ~~if-else-if 체인 지원~~ ✅ <strong>완료 (v1.1)</strong></li>
+<li>[x] ~~실행 가능한 테스트 코드 생성~~ ✅ <strong>완료 (v2.0)</strong></li>
+<li>[x] ~~테스트 개수 최적화~~ ✅ <strong>완료 (v2.0)</strong></li>
+<li>[x] ~~Getter/Setter 메서드 지원~~ ✅ <strong>완료 (v2.2)</strong></li>
+<li>[x] ~~생성자 자동 인식~~ ✅ <strong>완료 (v2.2)</strong></li>
+<li>[ ] 메서드 체이닝 완전 지원 (<code>getName().substring(0,1)</code> 등)</li>
+<li>[ ] 복잡한 메서드 호출 분석 개선 (<code>role.equals("admin")</code> 등)</li>
+<li>[ ] 예상 결과 자동 생성</li>
+<li>[ ] Switch문 지원</li>
+<li>[ ] 삼항 연산자 지원</li>
+<li>[ ] Mockito 통합</li>
+<li>[ ] 테스트 커버리지 리포트 생성</li>
+</ul>
+<h2 id="_19">라이선스</h2>
+<p>MIT License</p>
     </div>
 </body>
 </html>
