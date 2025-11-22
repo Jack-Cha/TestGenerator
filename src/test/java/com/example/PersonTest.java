@@ -24,7 +24,7 @@ public class PersonTest {
 
         // When
         String result = target.checkStatus();
-        System.out.println("[Test] checkStatus - Case 1: " + " → result=" + result);
+        System.out.println("[Test] checkStatus - Case 1: " + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -39,7 +39,7 @@ public class PersonTest {
 
         // When
         String result = target.checkStatus();
-        System.out.println("[Test] checkStatus - Case 2: " + " → result=" + result);
+        System.out.println("[Test] checkStatus - Case 2: " + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -54,7 +54,7 @@ public class PersonTest {
 
         // When
         String result = target.checkStatus();
-        System.out.println("[Test] checkStatus - Case 3: " + " → result=" + result);
+        System.out.println("[Test] checkStatus - Case 3: " + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -74,7 +74,7 @@ public class PersonTest {
 
         // When
         boolean result = target.compareAge(other);
-        System.out.println("[Test] compareAge - Case 1: " + "other=" + other + " → result=" + result);
+        System.out.println("[Test] compareAge - Case 1: " + "other=" + other + " -> result=" + result);
 
         // Then
         assertNotNull(result);

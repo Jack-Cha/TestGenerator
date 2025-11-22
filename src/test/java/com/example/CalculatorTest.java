@@ -25,7 +25,7 @@ public class CalculatorTest {
 
         // When
         boolean result = target.checkPermission(age, role);
-        System.out.println("[Test] checkPermission - Case 1: " + "age=" + age + ", " + "role=" + role + " → result=" + result);
+        System.out.println("[Test] checkPermission - Case 1: " + "age=" + age + ", " + "role=" + role + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -41,7 +41,7 @@ public class CalculatorTest {
 
         // When
         boolean result = target.checkPermission(age, role);
-        System.out.println("[Test] checkPermission - Case 2: " + "age=" + age + ", " + "role=" + role + " → result=" + result);
+        System.out.println("[Test] checkPermission - Case 2: " + "age=" + age + ", " + "role=" + role + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -63,7 +63,7 @@ public class CalculatorTest {
 
         // When
         String result = target.processOrder(itemCount, totalPrice, isPremiumCustomer, location);
-        System.out.println("[Test] processOrder - Case 1: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " → result=" + result);
+        System.out.println("[Test] processOrder - Case 1: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -81,7 +81,7 @@ public class CalculatorTest {
 
         // When
         String result = target.processOrder(itemCount, totalPrice, isPremiumCustomer, location);
-        System.out.println("[Test] processOrder - Case 2: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " → result=" + result);
+        System.out.println("[Test] processOrder - Case 2: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -99,7 +99,7 @@ public class CalculatorTest {
 
         // When
         String result = target.processOrder(itemCount, totalPrice, isPremiumCustomer, location);
-        System.out.println("[Test] processOrder - Case 3: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " → result=" + result);
+        System.out.println("[Test] processOrder - Case 3: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -117,7 +117,7 @@ public class CalculatorTest {
 
         // When
         String result = target.processOrder(itemCount, totalPrice, isPremiumCustomer, location);
-        System.out.println("[Test] processOrder - Case 4: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " → result=" + result);
+        System.out.println("[Test] processOrder - Case 4: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -135,7 +135,7 @@ public class CalculatorTest {
 
         // When
         String result = target.processOrder(itemCount, totalPrice, isPremiumCustomer, location);
-        System.out.println("[Test] processOrder - Case 5: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " → result=" + result);
+        System.out.println("[Test] processOrder - Case 5: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -153,7 +153,7 @@ public class CalculatorTest {
 
         // When
         String result = target.processOrder(itemCount, totalPrice, isPremiumCustomer, location);
-        System.out.println("[Test] processOrder - Case 6: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " → result=" + result);
+        System.out.println("[Test] processOrder - Case 6: " + "itemCount=" + itemCount + ", " + "totalPrice=" + totalPrice + ", " + "isPremiumCustomer=" + isPremiumCustomer + ", " + "location=" + location + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -174,7 +174,7 @@ public class CalculatorTest {
 
         // When
         double result = target.calculateDiscount(quantity, price, isMember);
-        System.out.println("[Test] calculateDiscount - Case 1: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " → result=" + result);
+        System.out.println("[Test] calculateDiscount - Case 1: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -191,7 +191,7 @@ public class CalculatorTest {
 
         // When
         double result = target.calculateDiscount(quantity, price, isMember);
-        System.out.println("[Test] calculateDiscount - Case 2: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " → result=" + result);
+        System.out.println("[Test] calculateDiscount - Case 2: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -208,7 +208,7 @@ public class CalculatorTest {
 
         // When
         double result = target.calculateDiscount(quantity, price, isMember);
-        System.out.println("[Test] calculateDiscount - Case 3: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " → result=" + result);
+        System.out.println("[Test] calculateDiscount - Case 3: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -225,7 +225,7 @@ public class CalculatorTest {
 
         // When
         double result = target.calculateDiscount(quantity, price, isMember);
-        System.out.println("[Test] calculateDiscount - Case 4: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " → result=" + result);
+        System.out.println("[Test] calculateDiscount - Case 4: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -242,7 +242,7 @@ public class CalculatorTest {
 
         // When
         double result = target.calculateDiscount(quantity, price, isMember);
-        System.out.println("[Test] calculateDiscount - Case 5: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " → result=" + result);
+        System.out.println("[Test] calculateDiscount - Case 5: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -259,7 +259,7 @@ public class CalculatorTest {
 
         // When
         double result = target.calculateDiscount(quantity, price, isMember);
-        System.out.println("[Test] calculateDiscount - Case 6: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " → result=" + result);
+        System.out.println("[Test] calculateDiscount - Case 6: " + "quantity=" + quantity + ", " + "price=" + price + ", " + "isMember=" + isMember + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -279,7 +279,7 @@ public class CalculatorTest {
 
         // When
         String result = target.evaluateNumber(number, isPositive);
-        System.out.println("[Test] evaluateNumber - Case 1: " + "number=" + number + ", " + "isPositive=" + isPositive + " → result=" + result);
+        System.out.println("[Test] evaluateNumber - Case 1: " + "number=" + number + ", " + "isPositive=" + isPositive + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -295,7 +295,7 @@ public class CalculatorTest {
 
         // When
         String result = target.evaluateNumber(number, isPositive);
-        System.out.println("[Test] evaluateNumber - Case 2: " + "number=" + number + ", " + "isPositive=" + isPositive + " → result=" + result);
+        System.out.println("[Test] evaluateNumber - Case 2: " + "number=" + number + ", " + "isPositive=" + isPositive + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -311,7 +311,7 @@ public class CalculatorTest {
 
         // When
         String result = target.evaluateNumber(number, isPositive);
-        System.out.println("[Test] evaluateNumber - Case 3: " + "number=" + number + ", " + "isPositive=" + isPositive + " → result=" + result);
+        System.out.println("[Test] evaluateNumber - Case 3: " + "number=" + number + ", " + "isPositive=" + isPositive + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -327,7 +327,7 @@ public class CalculatorTest {
 
         // When
         String result = target.evaluateNumber(number, isPositive);
-        System.out.println("[Test] evaluateNumber - Case 4: " + "number=" + number + ", " + "isPositive=" + isPositive + " → result=" + result);
+        System.out.println("[Test] evaluateNumber - Case 4: " + "number=" + number + ", " + "isPositive=" + isPositive + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -343,7 +343,7 @@ public class CalculatorTest {
 
         // When
         String result = target.evaluateNumber(number, isPositive);
-        System.out.println("[Test] evaluateNumber - Case 5: " + "number=" + number + ", " + "isPositive=" + isPositive + " → result=" + result);
+        System.out.println("[Test] evaluateNumber - Case 5: " + "number=" + number + ", " + "isPositive=" + isPositive + " -> result=" + result);
 
         // Then
         assertNotNull(result);
@@ -359,7 +359,7 @@ public class CalculatorTest {
 
         // When
         String result = target.evaluateNumber(number, isPositive);
-        System.out.println("[Test] evaluateNumber - Case 6: " + "number=" + number + ", " + "isPositive=" + isPositive + " → result=" + result);
+        System.out.println("[Test] evaluateNumber - Case 6: " + "number=" + number + ", " + "isPositive=" + isPositive + " -> result=" + result);
 
         // Then
         assertNotNull(result);

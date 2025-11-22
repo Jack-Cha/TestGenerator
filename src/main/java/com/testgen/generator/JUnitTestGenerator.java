@@ -551,7 +551,7 @@ public class JUnitTestGenerator {
             sb.append(String.join(", ", paramNames));
             sb.append(");\n");
 
-            // 한 줄로 출력: [Test] methodName - Case N: param1=value1, param2=value2 → result=value
+            // 한 줄로 출력: [Test] methodName - Case N: param1=value1, param2=value2 -> result=value
             sb.append("        System.out.println(\"[Test] ").append(methodName).append(" - Case ").append(testCase.getCaseNumber()).append(": \"");
 
             // 파라미터들을 comma로 구분
@@ -563,7 +563,7 @@ public class JUnitTestGenerator {
 
             // 결과 출력
             if (!"void".equals(returnType)) {
-                sb.append(" + \" → result=\" + result");
+                sb.append(" + \" -> result=\" + result");
             }
             sb.append(");\n\n");
 
