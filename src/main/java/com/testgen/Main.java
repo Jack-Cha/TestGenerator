@@ -27,7 +27,7 @@ import java.util.Properties;
  * Java 소스 디렉토리를 분석하여 JUnit 테스트 코드를 생성
  * Spring Boot 웹 애플리케이션으로도 실행 가능
  */
-@Version("2.3")
+@Version("2.4")
 @SpringBootApplication
 public class Main {
     public static void main(String[] args) {

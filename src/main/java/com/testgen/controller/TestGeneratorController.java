@@ -6,6 +6,13 @@ import com.testgen.generator.JUnitTestGenerator;
 import com.testgen.model.ConditionInfo;
 import com.testgen.model.TestCase;
 
+import org.junit.platform.engine.discovery.DiscoverySelectors;
+import org.junit.platform.launcher.Launcher;
+import org.junit.platform.launcher.LauncherDiscoveryRequest;
+import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
+import org.junit.platform.launcher.core.LauncherFactory;
+import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
+import org.junit.platform.launcher.listeners.TestExecutionSummary;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -151,5 +160,132 @@ public class TestGeneratorController {
 
         generator.generateTestCode(allTestCases, analyzer.getMethodDeclarations(),
                                    analyzer.getPrimaryConstructor(), testFilePath);
+    }
+
+    @PostMapping("/run-test")
+    public String runTest(
+            @RequestParam("testPath") String testPath,
+            Model model) {
+
+        try {
+            File testDir = new File(testPath);
+            if (!testDir.exists() || !testDir.isDirectory()) {
+                model.addAttribute("error", "테스트 디렉토리가 존재하지 않습니다: " + testPath);
+                model.addAttribute("version", Main.getVersion());
+                return "index";
+            }
+
+            // 테스트 클래스 찾기
+            List<String> testClasses = findTestClasses(testDir, testPath);
+
+            if (testClasses.isEmpty()) {
+                model.addAttribute("error", "실행할 테스트 파일이 없습니다.");
+                model.addAttribute("version", Main.getVersion());
+                return "index";
+            }
+
+            // 테스트 실행
+            List<String> testResults = new ArrayList<>();
+            int totalTests = 0;
+            int passedTests = 0;
+            int failedTests = 0;
+
+            for (String testClass : testClasses) {
+                try {
+                    TestExecutionSummary summary = executeTest(testClass);
+
+                    long tests = summary.getTestsSucceededCount() + summary.getTestsFailedCount();
+                    long passed = summary.getTestsSucceededCount();
+                    long failed = summary.getTestsFailedCount();
+
+                    totalTests += tests;
+                    passedTests += passed;
+                    failedTests += failed;
+
+                    String className = testClass.substring(testClass.lastIndexOf('.') + 1);
+                    testResults.add(String.format("%s: %d개 테스트 (성공: %d, 실패: %d)",
+                        className, tests, passed, failed));
+
+                } catch (Exception e) {
+                    testResults.add("실패: " + testClass + " - " + e.getMessage());
+                }
+            }
+
+            model.addAttribute("testRunSuccess", true);
+            model.addAttribute("totalTests", totalTests);
+            model.addAttribute("passedTests", passedTests);
+            model.addAttribute("failedTests", failedTests);
+            model.addAttribute("testResults", testResults);
+            model.addAttribute("version", Main.getVersion());
+
+        } catch (Exception e) {
+            model.addAttribute("error", "테스트 실행 오류: " + e.getMessage());
+            model.addAttribute("version", Main.getVersion());
+        }
+
+        return "index";
+    }
+
+    /**
+     * 테스트 디렉토리에서 모든 테스트 클래스 찾기
+     */
+    private List<String> findTestClasses(File dir, String basePath) {
+        List<String> testClasses = new ArrayList<>();
+        File[] files = dir.listFiles();
+
+        if (files != null) {
+            for (File file : files) {
+                if (file.isDirectory()) {
+                    testClasses.addAll(findTestClasses(file, basePath));
+                } else if (file.getName().endsWith("Test.java")) {
+                    // 파일 경로를 클래스명으로 변환
+                    String relativePath = file.getAbsolutePath().substring(basePath.length() + 1);
+                    String className = relativePath.replace(File.separatorChar, '.')
+                                                   .replace(".java", "");
+                    testClasses.add(className);
+                }
+            }
+        }
+
+        return testClasses;
+    }
+
+    /**
+     * JUnit 테스트 실행
+     */
+    private TestExecutionSummary executeTest(String testClassName) throws Exception {
+        // 테스트 클래스 로드를 위한 ClassLoader 생성
+        ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+
+        try {
+            // target/test-classes를 classpath에 추가
+            File testClassesDir = new File("target/test-classes");
+            URL testClassesUrl = testClassesDir.toURI().toURL();
+            URLClassLoader classLoader = new URLClassLoader(
+                new URL[]{testClassesUrl},
+                originalClassLoader
+            );
+
+            Thread.currentThread().setContextClassLoader(classLoader);
+
+            // 테스트 클래스 로드
+            Class<?> testClass = classLoader.loadClass(testClassName);
+
+            LauncherDiscoveryRequest request = LauncherDiscoveryRequestBuilder.request()
+                .selectors(DiscoverySelectors.selectClass(testClass))
+                .build();
+
+            Launcher launcher = LauncherFactory.create();
+            SummaryGeneratingListener listener = new SummaryGeneratingListener();
+
+            launcher.registerTestExecutionListeners(listener);
+            launcher.execute(request);
+
+            return listener.getSummary();
+
+        } finally {
+            // ClassLoader 복원
+            Thread.currentThread().setContextClassLoader(originalClassLoader);
+        }
     }
 }

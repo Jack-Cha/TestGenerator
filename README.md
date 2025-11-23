@@ -6,6 +6,7 @@ Java 소스 코드의 if문을 분석하여 모든 분기 조합을 테스트하
 
 - **3가지 실행 방법**: GUI File Chooser, CLI, 웹 UI ⭐ NEW
 - **Spring Boot 웹 서버**: 브라우저에서 편리하게 사용 ⭐ NEW
+- **웹에서 테스트 실행**: 생성된 테스트를 브라우저에서 바로 실행 및 결과 확인 ⭐ NEW
 - Java 소스 코드 파싱 및 if문 추출
 - **디렉토리 또는 개별 파일 단위 처리**
 - **getter/setter 메서드를 사용한 조건문 지원**
@@ -108,6 +109,8 @@ mvn exec:java -Dexec.mainClass="com.testgen.Main" \
      - 예: `D:\GitHub\TestGenerator\src\test\java`
    - **테스트 생성** 버튼 클릭
    - 결과 확인 (성공/실패 개수, 생성된 파일 목록)
+   - **▶ 테스트 실행** 버튼 클릭 (테스트 생성 후 나타남) ⭐ NEW
+   - 실행 결과 확인 (전체/통과/실패 개수, 각 테스트 클래스별 결과)
 
 **서버 중지:**
 - Console 창의 빨간 사각형(Stop) 버튼 클릭
@@ -117,6 +120,8 @@ mvn exec:java -Dexec.mainClass="com.testgen.Main" \
 - ✅ 여러 파일 연속 처리 가능
 - ✅ 결과 즉시 확인
 - ✅ 원격 서버에서도 실행 가능
+- ✅ 생성된 테스트를 바로 실행 가능 ⭐ NEW
+- ✅ 테스트 결과를 브라우저에서 확인 ⭐ NEW
 
 ---
 
@@ -710,7 +715,14 @@ if (price > 1000)        // 대표값: 1001
 
 ## 최근 개선 사항 ⭐
 
-### v2.3 - 웹 UI 및 GUI 모드 추가 ⭐ NEW
+### v2.4 - 웹에서 테스트 실행 기능 추가 ⭐ NEW
+- ✅ **웹 UI에서 테스트 실행**: 생성된 테스트를 브라우저에서 바로 실행
+- ✅ **JUnit Platform Launcher 통합**: 프로그래매틱 테스트 실행
+- ✅ **Custom ClassLoader**: target/test-classes 동적 로딩
+- ✅ **실시간 결과 표시**: 전체/통과/실패 테스트 수 및 상세 결과
+- ✅ **테스트 클래스 자동 발견**: 생성된 모든 테스트 파일 자동 탐지 및 실행
+
+### v2.3 - 웹 UI 및 GUI 모드 추가
 - ✅ **Spring Boot 웹 서버 모드**: 브라우저에서 사용 가능
 - ✅ **GUI File Chooser 모드**: 파일 선택 다이얼로그로 쉽게 실행
 - ✅ **3가지 실행 방법**: GUI, CLI, Web 모두 지원

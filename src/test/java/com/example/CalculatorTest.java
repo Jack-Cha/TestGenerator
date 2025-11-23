@@ -368,9 +368,9 @@ public class CalculatorTest {
 
     @AfterAll
     static void printTestSummary() {
-        System.out.println();
         System.out.println("========================================");
         System.out.println("Total test cases executed: 20");
         System.out.println("========================================");
+        System.out.println();
     }
 }

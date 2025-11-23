@@ -83,9 +83,9 @@ public class PersonTest {
 
     @AfterAll
     static void printTestSummary() {
-        System.out.println();
         System.out.println("========================================");
         System.out.println("Total test cases executed: 4");
         System.out.println("========================================");
+        System.out.println();
     }
 }

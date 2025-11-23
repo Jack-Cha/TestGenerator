@@ -468,9 +468,9 @@ public class ProductServiceTest {
 
     @AfterAll
     static void printTestSummary() {
-        System.out.println();
         System.out.println("========================================");
         System.out.println("Total test cases executed: 27");
         System.out.println("========================================");
+        System.out.println();
     }
 }

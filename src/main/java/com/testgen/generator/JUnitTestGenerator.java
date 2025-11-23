@@ -458,10 +458,10 @@ public class JUnitTestGenerator {
         // @AfterAll 메서드 추가 - 전체 테스트 케이스 수 출력
         sb.append("    @AfterAll\n");
         sb.append("    static void printTestSummary() {\n");
-        sb.append("        System.out.println();\n");
         sb.append("        System.out.println(\"========================================\");\n");
         sb.append("        System.out.println(\"Total test cases executed: ").append(totalTestCases).append("\");\n");
         sb.append("        System.out.println(\"========================================\");\n");
+        sb.append("        System.out.println();\n");
         sb.append("    }\n");
 
         sb.append("}\n");

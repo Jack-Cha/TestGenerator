@@ -293,9 +293,9 @@ public class UserServiceTest {
 
     @AfterAll
     static void printTestSummary() {
-        System.out.println();
         System.out.println("========================================");
         System.out.println("Total test cases executed: 17");
         System.out.println("========================================");
+        System.out.println();
     }
 }

@@ -173,7 +173,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>Test Generator</h1>
+        <h1>Test Generator <span style="font-size: 0.6em; color: #888;">(version: <span th:text="${version}">2.3</span>)</span></h1>
         <p class="subtitle">Java 소스 코드에서 JUnit 테스트를 자동 생성합니다</p>
 
         <div th:if="${error}" class="alert alert-error">
@@ -198,6 +198,38 @@
                 <h3 style="margin-top: 15px;">처리 결과:</h3>
                 <ul class="result-list">
                     <li th:each="result : ${results}" th:text="${result}"></li>
+                </ul>
+
+                <!-- 테스트 실행 버튼 -->
+                <form action="/run-test" method="post" style="margin-top: 20px;">
+                    <input type="hidden" name="testPath" th:value="${testPath}">
+                    <button type="submit" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%);">
+                        ▶ 테스트 실행
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${testRunSuccess}" class="alert alert-success">
+            <strong>테스트 실행 완료!</strong>
+            <div class="result-summary">
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" th:text="${totalTests}">0</div>
+                        <div class="stat-label">전체</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: #27ae60;" th:text="${passedTests}">0</div>
+                        <div class="stat-label">통과</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" style="color: #e74c3c;" th:text="${failedTests}">0</div>
+                        <div class="stat-label">실패</div>
+                    </div>
+                </div>
+                <h3 style="margin-top: 15px;">테스트 결과:</h3>
+                <ul class="result-list">
+                    <li th:each="result : ${testResults}" th:text="${result}"></li>
                 </ul>
             </div>
         </div>

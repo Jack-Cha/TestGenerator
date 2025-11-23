@@ -137,9 +137,9 @@ public class OrderServiceTest {
 
     @AfterAll
     static void printTestSummary() {
-        System.out.println();
         System.out.println("========================================");
         System.out.println("Total test cases executed: 7");
         System.out.println("========================================");
+        System.out.println();
     }
 }
