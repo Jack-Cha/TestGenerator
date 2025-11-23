@@ -5,6 +5,12 @@ import com.testgen.generator.JUnitTestGenerator;
 import com.testgen.model.ConditionInfo;
 import com.testgen.model.TestCase;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+
+import javax.swing.JFileChooser;
+import javax.swing.UIManager;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,8 +25,10 @@ import java.util.Properties;
 /**
  * 메인 실행 클래스
  * Java 소스 디렉토리를 분석하여 JUnit 테스트 코드를 생성
+ * Spring Boot 웹 애플리케이션으로도 실행 가능
  */
-@Version("2.2")
+@Version("2.3")
+@SpringBootApplication
 public class Main {
     public static void main(String[] args) {
         // 콘솔 인코딩을 UTF-8로 강제 설정
@@ -37,22 +45,48 @@ public class Main {
             return;
         }
 
-        if (args.length < 2) {
+        // --web 모드: Spring Boot 웹 서버 실행
+        if (args.length > 0 && args[0].equals("--web")) {
             System.out.println("TestGenerator v" + getVersion());
-            System.out.println("\nUsage: java Main <source-path> <test-directory>");
-            System.out.println("       java Main --version | -v");
-            System.out.println("\nExample: java Main src/main/java src/test/java");
-            System.out.println("Example: java Main src/main/java/com/example/Calculator.java src/test/java");
-            System.out.println("\n설명:");
-            System.out.println("  <source-path>: Java 소스 파일 또는 디렉토리");
-            System.out.println("                 - 파일: 해당 파일만 처리");
-            System.out.println("                 - 디렉토리: 하위 디렉토리 포함 모든 Java 파일 처리");
-            System.out.println("  <test-directory>: JUnit 테스트 파일을 생성할 디렉토리");
+            System.out.println("웹 서버 모드로 실행합니다...");
+            SpringApplication.run(Main.class, args);
             return;
         }
 
-        String sourceDir = args[0];
-        String testDir = args[1];
+        // GUI/CLI 모드: 기존 로직
+        String sourceDir;
+        String testDir;
+
+        // argument가 제공되지 않으면 file chooser 사용
+        if (args.length < 2) {
+            System.out.println("TestGenerator v" + getVersion());
+            System.out.println("\nFile Chooser 모드로 실행합니다.");
+            System.out.println("또는 명령줄 인수를 사용할 수 있습니다:");
+            System.out.println("Usage: java Main <source-path> <test-directory>");
+            System.out.println("       java Main --version | -v");
+            System.out.println("       java Main --web (웹 서버 모드)");
+            System.out.println("\nExample: java Main src/main/java src/test/java");
+            System.out.println("Example: java Main src/main/java/com/example/Calculator.java src/test/java\n");
+
+            // File chooser로 source 선택
+            File selectedSource = selectSourcePath();
+            if (selectedSource == null) {
+                System.out.println("소스 파일/디렉토리 선택이 취소되었습니다.");
+                return;
+            }
+            sourceDir = selectedSource.getAbsolutePath();
+
+            // File chooser로 test directory 선택
+            File selectedTestDir = selectTestDirectory();
+            if (selectedTestDir == null) {
+                System.out.println("테스트 디렉토리 선택이 취소되었습니다.");
+                return;
+            }
+            testDir = selectedTestDir.getAbsolutePath();
+        } else {
+            sourceDir = args[0];
+            testDir = args[1];
+        }
 
         try {
             File sourceFile = new File(sourceDir);
@@ -229,13 +263,17 @@ public class Main {
             if (input != null) {
                 Properties prop = new Properties();
                 prop.load(input);
-                return prop.getProperty("version", "unknown");
+                String version = prop.getProperty("version", "unknown");
+                // Maven resource filtering이 안 된 경우 (${project.version}이 그대로 남아있는 경우)
+                if (!version.startsWith("$")) {
+                    return version;
+                }
             }
         } catch (IOException e) {
             // properties 파일을 읽을 수 없는 경우
         }
 
-        // properties 파일이 없으면 annotation에서 읽기
+        // properties 파일이 없거나 필터링 안 된 경우 annotation에서 읽기
         Version versionAnnotation = Main.class.getAnnotation(Version.class);
         if (versionAnnotation != null) {
             return versionAnnotation.value();
@@ -273,5 +311,66 @@ public class Main {
         if (pkg != null && pkg.getImplementationTitle() != null) {
             System.out.println("Implementation: " + pkg.getImplementationTitle());
         }
+    }
+
+    /**
+     * File chooser를 사용하여 소스 파일 또는 디렉토리 선택
+     * @return 선택된 파일 또는 디렉토리, 취소시 null
+     */
+    private static File selectSourcePath() {
+        try {
+            // 시스템 Look and Feel 사용
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            // Look and Feel 설정 실패시 기본값 사용
+        }
+
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("소스 파일 또는 디렉토리 선택");
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+        fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+
+        // .java 파일 필터 추가
+        fileChooser.setFileFilter(new javax.swing.filechooser.FileFilter() {
+            @Override
+            public boolean accept(File f) {
+                return f.isDirectory() || f.getName().endsWith(".java");
+            }
+
+            @Override
+            public String getDescription() {
+                return "Java 소스 파일 (*.java) 또는 디렉토리";
+            }
+        });
+
+        int result = fileChooser.showOpenDialog(null);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            return fileChooser.getSelectedFile();
+        }
+        return null;
+    }
+
+    /**
+     * File chooser를 사용하여 테스트 디렉토리 선택
+     * @return 선택된 디렉토리, 취소시 null
+     */
+    private static File selectTestDirectory() {
+        try {
+            // 시스템 Look and Feel 사용
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            // Look and Feel 설정 실패시 기본값 사용
+        }
+
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("테스트 디렉토리 선택");
+        fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+
+        int result = fileChooser.showOpenDialog(null);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            return fileChooser.getSelectedFile();
+        }
+        return null;
     }
 }
