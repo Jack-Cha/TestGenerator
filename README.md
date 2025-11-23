@@ -4,21 +4,24 @@ Java 소스 코드의 if문을 분석하여 모든 분기 조합을 테스트하
 
 ## 기능
 
+- **3가지 실행 방법**: GUI File Chooser, CLI, 웹 UI ⭐ NEW
+- **Spring Boot 웹 서버**: 브라우저에서 편리하게 사용 ⭐ NEW
 - Java 소스 코드 파싱 및 if문 추출
-- **디렉토리 또는 개별 파일 단위 처리** ⭐ NEW
-- **getter/setter 메서드를 사용한 조건문 지원** ⭐ NEW
+- **디렉토리 또는 개별 파일 단위 처리**
+- **getter/setter 메서드를 사용한 조건문 지원**
 - **if-else-if 체인 감지 및 상호 배타적 조건 처리**
 - 조건문에 사용된 변수 및 값 식별
-- **대표값 기반 최적화된 테스트 케이스 생성** ⭐ NEW
-- **생성자 자동 인식 및 객체 생성** ⭐ NEW
-- **바로 실행 가능한 JUnit 5 테스트 코드 생성** ⭐ NEW
-- **테스트 실행 결과 자동 출력 (입력/출력 데이터)** ⭐ NEW
-- **Eclipse/IntelliJ 통합 지원** ⭐ NEW
+- **대표값 기반 최적화된 테스트 케이스 생성**
+- **생성자 자동 인식 및 객체 생성**
+- **바로 실행 가능한 JUnit 5 테스트 코드 생성**
+- **테스트 실행 결과 자동 출력 (입력/출력 데이터)**
+- **Eclipse/IntelliJ 통합 지원**
 
 ## 요구사항
 
-- Java 11 이상
+- Java 11 이상 (Java 17 권장)
 - Maven 3.x (선택사항 - Maven 없이도 실행 가능)
+- 웹 모드 사용 시: Spring Boot 2.7.x (자동 포함)
 
 ## 설치 및 빌드
 
@@ -38,9 +41,24 @@ mvn compile
 
 ## 사용 방법
 
-### 1. Eclipse에서 실행 (권장) ⭐ NEW
+이 도구는 **3가지 방식**으로 실행할 수 있습니다:
+
+### 실행 방법 1: GUI 모드 (File Chooser) ⭐ NEW
+
+**가장 쉬운 방법** - 파일 선택 다이얼로그 사용
 
 1. **Main.java** 열기 (`src/main/java/com/testgen/Main.java`)
+2. **우클릭** → **Run As** → **Java Application** (인수 없이 실행)
+3. File Chooser 다이얼로그에서:
+   - **소스 파일/디렉토리 선택**: Java 파일 또는 디렉토리 선택
+   - **테스트 디렉토리 선택**: 테스트가 생성될 디렉토리 선택
+4. 자동으로 테스트 코드 생성!
+
+### 실행 방법 2: CLI 모드 (커맨드라인)
+
+**Eclipse에서 인수로 실행:**
+
+1. **Main.java** 열기
 2. **우클릭** → **Run As** → **Run Configurations...**
 3. **Arguments** 탭에서 입력:
    ```
@@ -52,15 +70,7 @@ mvn compile
    ```
 4. **Run** 클릭
 
-### 2. Maven 없이 실행 (Windows) ⭐ NEW
-
-```bash
-run-direct.bat
-```
-
-이 스크립트는 Maven 없이 Java 명령어로 직접 실행합니다.
-
-### 3. Maven으로 실행
+**Maven으로 실행:**
 
 ```bash
 # 디렉토리 전체 처리
@@ -72,13 +82,51 @@ mvn exec:java -Dexec.mainClass="com.testgen.Main" \
   -Dexec.args="src/main/java/com/example/Calculator.java src/test/java"
 ```
 
-**주의**: 최신 버전은 **디렉토리 또는 파일 단위**로 실행됩니다.
-- 첫 번째 인자: 소스 디렉토리 또는 Java 파일
+### 실행 방법 3: 웹 서버 모드 ⭐ NEW
+
+**브라우저에서 사용** - Spring Boot 내장 웹 서버
+
+**실행:**
+
+1. **Main.java** 우클릭 → **Run As** → **Spring Boot App**
+
+   또는
+
+   **Run Configurations...** → **Arguments** 탭 → `--web` 입력 → **Run**
+
+2. Console에서 서버 시작 확인:
+   ```
+   Started Main in x.xxx seconds (JVM running for x.xxx)
+   ```
+
+3. **브라우저 열기** → `http://localhost:8080` 접속
+
+4. **웹 UI에서 사용:**
+   - **소스 파일 또는 디렉토리 경로** 입력
+     - 예: `D:\GitHub\TestGenerator\src\main\java\com\example\Calculator.java`
+   - **테스트 디렉토리 경로** 입력
+     - 예: `D:\GitHub\TestGenerator\src\test\java`
+   - **테스트 생성** 버튼 클릭
+   - 결과 확인 (성공/실패 개수, 생성된 파일 목록)
+
+**서버 중지:**
+- Console 창의 빨간 사각형(Stop) 버튼 클릭
+
+**장점:**
+- ✅ GUI로 쉽게 사용
+- ✅ 여러 파일 연속 처리 가능
+- ✅ 결과 즉시 확인
+- ✅ 원격 서버에서도 실행 가능
+
+---
+
+**주의**: 모든 모드에서 **디렉토리 또는 파일 단위**로 실행됩니다.
+- 소스 경로: 디렉토리 또는 Java 파일
   - 디렉토리: 하위 디렉토리 포함 모든 Java 파일 처리
   - 파일: 해당 파일만 처리
-- 두 번째 인자: 테스트 생성 디렉토리
+- 테스트 경로: 테스트 생성 디렉토리
 
-### 4. Java 코드에서 사용 (레거시)
+### Java 코드에서 사용 (레거시)
 
 ```java
 import com.testgen.Main;
@@ -362,24 +410,32 @@ Total test cases executed: 20
 ```
 src/
 ├── main/
-│   └── java/
-│       ├── com/
-│       │   ├── testgen/
-│       │   │   ├── Main.java                      # 메인 실행 클래스
-│       │   │   ├── analyzer/
-│       │   │   │   └── JavaSourceAnalyzer.java    # Java 소스 분석기
-│       │   │   ├── generator/
-│       │   │   │   └── JUnitTestGenerator.java    # 테스트 코드 생성기
-│       │   │   └── model/
-│       │   │       ├── ConditionInfo.java         # 조건 정보 모델
-│       │   │       └── TestCase.java              # 테스트 케이스 모델
-│       │   └── example/
-│       │       └── Calculator.java                # 예제 클래스
+│   ├── java/
+│   │   └── com/
+│   │       ├── testgen/
+│   │       │   ├── Main.java                       # 메인 실행 클래스 (Spring Boot)
+│   │       │   ├── Version.java                    # 버전 관리 annotation
+│   │       │   ├── controller/
+│   │       │   │   └── TestGeneratorController.java # 웹 컨트롤러
+│   │       │   ├── analyzer/
+│   │       │   │   └── JavaSourceAnalyzer.java     # Java 소스 분석기
+│   │       │   ├── generator/
+│   │       │   │   └── JUnitTestGenerator.java     # 테스트 코드 생성기
+│   │       │   └── model/
+│   │       │       ├── ConditionInfo.java          # 조건 정보 모델
+│   │       │       └── TestCase.java               # 테스트 케이스 모델
+│   │       └── example/
+│   │           └── Calculator.java                 # 예제 클래스
+│   └── resources/
+│       ├── templates/
+│       │   └── index.html                          # 웹 UI (Thymeleaf)
+│       ├── application.properties                  # Spring Boot 설정
+│       └── version.properties                      # 버전 정보
 └── test/
     └── java/
         └── com/
             └── example/
-                └── CalculatorTest.java            # 생성된 테스트 (예제)
+                └── CalculatorTest.java             # 생성된 테스트 (예제)
 ```
 
 ## 작동 과정
@@ -558,15 +614,44 @@ public class Calculator {
 ### 핵심 아키텍처
 
 ```
-┌──────────────┐      ┌───────────────────┐      ┌────────────────────┐
-│   Main.java  │ ───> │ JavaSourceAnalyzer│ ───> │ JUnitTestGenerator │
-└──────────────┘      └───────────────────┘      └────────────────────┘
-   파일 처리              조건 추출                   테스트 생성
-                              ↓
-                      ┌──────────────┐
-                      │ ConditionInfo│ ← 데이터 모델
-                      │  TestCase    │
-                      └──────────────┘
+                   ┌─────────────────────────────┐
+                   │     실행 방법 선택           │
+                   └──────────┬──────────────────┘
+                              │
+            ┌─────────────────┼─────────────────┐
+            │                 │                 │
+            ▼                 ▼                 ▼
+    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+    │  GUI 모드    │  │  CLI 모드    │  │  웹 모드     │
+    │ (File Choose)│  │ (Arguments)  │  │ (Browser)    │
+    └──────┬───────┘  └──────┬───────┘  └──────┬───────┘
+           │                 │                 │
+           └─────────────────┼─────────────────┘
+                             ▼
+                   ┌───────────────────┐
+                   │   Main.java       │
+                   │ (Spring Boot App) │
+                   └─────────┬─────────┘
+                             │
+            ┌────────────────┼────────────────┐
+            ▼                                 ▼
+    ┌──────────────────┐            ┌─────────────────────┐
+    │TestGenerator     │            │  Web Controller     │
+    │Controller        │            │  (REST Endpoint)    │
+    │(웹 요청 처리)    │            └─────────────────────┘
+    └──────┬───────────┘
+           │
+           ▼
+    ┌────────────────────┐      ┌────────────────────┐
+    │JavaSourceAnalyzer  │ ───> │JUnitTestGenerator  │
+    └────────────────────┘      └────────────────────┘
+       조건 추출                     테스트 생성
+            │
+            ▼
+    ┌──────────────┐
+    │ ConditionInfo│ ← 데이터 모델
+    │  TestCase    │
+    └──────────────┘
 ```
 
 ## 주요 클래스 설명
@@ -624,6 +709,14 @@ if (price > 1000)        // 대표값: 1001
 - 객체 필드 직접 접근 시 타입 추론 제한적
 
 ## 최근 개선 사항 ⭐
+
+### v2.3 - 웹 UI 및 GUI 모드 추가 ⭐ NEW
+- ✅ **Spring Boot 웹 서버 모드**: 브라우저에서 사용 가능
+- ✅ **GUI File Chooser 모드**: 파일 선택 다이얼로그로 쉽게 실행
+- ✅ **3가지 실행 방법**: GUI, CLI, Web 모두 지원
+- ✅ **웹 UI**: 깔끔한 인터페이스, 실시간 결과 확인
+- ✅ **융통성 있는 실행**: 이클립스 직접 실행 + 웹 환경 실행
+- ✅ **JUnit 설정 최적화**: junit-jupiter 전체 패키지 포함
 
 ### v2.2 - Getter/Setter 지원 및 생성자 자동 처리
 - ✅ **Getter/Setter 메서드를 조건문에 사용 가능** (`getAge() > 18`)
