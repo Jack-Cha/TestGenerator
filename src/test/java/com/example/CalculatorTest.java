@@ -165,7 +165,7 @@ public class CalculatorTest {
     // ========================================
 
     @Test
-    @DisplayName("price=1001, quantity=101, isMember=true")
+    @DisplayName("quantity=101, isMember=true, price=1001")
     public void testCalculateDiscount_Case1() {
         // Given
         int quantity = 101;
@@ -182,7 +182,7 @@ public class CalculatorTest {
     }
 
     @Test
-    @DisplayName("price=1001, quantity=101, isMember=false")
+    @DisplayName("quantity=101, isMember=false, price=1001")
     public void testCalculateDiscount_Case2() {
         // Given
         int quantity = 101;
@@ -199,7 +199,7 @@ public class CalculatorTest {
     }
 
     @Test
-    @DisplayName("price=1001, quantity=51, isMember=true")
+    @DisplayName("quantity=51, isMember=true, price=1001")
     public void testCalculateDiscount_Case3() {
         // Given
         int quantity = 51;
@@ -216,7 +216,7 @@ public class CalculatorTest {
     }
 
     @Test
-    @DisplayName("price=1001, quantity=51, isMember=false")
+    @DisplayName("quantity=51, isMember=false, price=1001")
     public void testCalculateDiscount_Case4() {
         // Given
         int quantity = 51;
@@ -233,7 +233,7 @@ public class CalculatorTest {
     }
 
     @Test
-    @DisplayName("price=1001, quantity=11, isMember=true")
+    @DisplayName("quantity=11, isMember=true, price=1001")
     public void testCalculateDiscount_Case5() {
         // Given
         int quantity = 11;
@@ -250,7 +250,7 @@ public class CalculatorTest {
     }
 
     @Test
-    @DisplayName("price=1001, quantity=11, isMember=false")
+    @DisplayName("quantity=11, isMember=false, price=1001")
     public void testCalculateDiscount_Case6() {
         // Given
         int quantity = 11;

@@ -131,7 +131,7 @@ public class JavaSourceAnalyzer {
 
             // 다음 else 또는 else if 확인
             if (current.getElseStmt().isPresent()) {
-                var elseStmt = current.getElseStmt().get();
+                com.github.javaparser.ast.stmt.Statement elseStmt = current.getElseStmt().get();
                 if (elseStmt instanceof IfStmt) {
                     current = (IfStmt) elseStmt;  // else if로 계속
                 } else {
@@ -152,7 +152,7 @@ public class JavaSourceAnalyzer {
     private boolean hasElseIfInChain(IfStmt ifStmt) {
         // 첫 번째 if문의 else가 있는지 확인
         if (ifStmt.getElseStmt().isPresent()) {
-            var elseStmt = ifStmt.getElseStmt().get();
+            com.github.javaparser.ast.stmt.Statement elseStmt = ifStmt.getElseStmt().get();
             // else 문이 IfStmt이면 else-if 체인
             return elseStmt instanceof IfStmt;
         }
